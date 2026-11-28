@@ -1,0 +1,33 @@
+# Visual Studio ve derleme çıktıları
+.vs/
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+*.user
+*.suo
+*.pubxml
+*.pubxml.user
+
+# Bağlantı bilgileri ve kişisel geliştirme ayarları
+appsettings.*.json
+!appsettings.*.example.json
+appsettings.json
+Properties/launchSettings.json
+.env
+.env.*
+!.env.example
+[Nn][Uu][Gg][Ee][Tt].[Cc]onfig
+secrets.json
+
+# Yerel veritabanları, yedekleri ve lisans bilgileri
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.pfx
+*.lic
+*.licx
+DevExpress_License.txt
+DevExpress_License.*
