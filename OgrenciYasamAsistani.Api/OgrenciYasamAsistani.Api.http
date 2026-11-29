@@ -4,3 +4,9 @@ GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+POST http://localhost:5246/api/dersler
+Content-Type: application/json
+
+{
+  "dersAdi": "Veri Yapıları"
+}
