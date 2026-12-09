@@ -15,10 +15,19 @@ namespace OgrenciYasamAsistani
         public Form1()
         {
             InitializeComponent();
+            btnDersEkle.Enabled = false;
             Shown += Form1_Shown; // Form ilk kez göründüğünde bu metot çalışır.
+            btnDersEkle.Click += DersEkle_Click;
         }
 
         private async void Form1_Shown(object? sender, EventArgs e)
+        {
+            await DersleriYukleAsync("Dersler yüklenemedi.");
+            if (!IsDisposed)
+                btnDersEkle.Enabled = true;
+        }
+
+        private async Task DersleriYukleAsync(string hataMesaji)
         {
             try
             {
@@ -34,7 +43,46 @@ namespace OgrenciYasamAsistani
                 hata is HttpRequestException or OperationCanceledException or JsonException)
             {
                 if (!IsDisposed)
-                    MessageBox.Show(this, $"Dersler yüklenemedi.\n{hata.Message}");
+                    MessageBox.Show(this, $"{hataMesaji}\n{hata.Message}");
+            }
+        }
+
+        private async void DersEkle_Click(object? sender, EventArgs e)
+        {
+            string dersAdi = txtDersAdi.Text.Trim();
+            if (dersAdi.Length == 0 || dersAdi.Length > 100)
+            {
+                MessageBox.Show(this, "Ders adı 1 ile 100 karakter arasında olmalı.");
+                txtDersAdi.Focus();
+                return;
+            }
+
+            // İstek sürerken aynı dersin art arda gönderilmesini önler.
+            btnDersEkle.Enabled = false;
+            txtDersAdi.Enabled = false;
+            try
+            {
+                using var yanit = await api.PostAsJsonAsync("api/dersler", new { dersAdi });
+                yanit.EnsureSuccessStatusCode();
+
+                if (IsDisposed) return;
+                txtDersAdi.Text = string.Empty;
+                // Kaydedilen ders de dahil olmak üzere listeyi API'den yeniden okur.
+                await DersleriYukleAsync("Ders kaydedildi ancak liste yenilenemedi.");
+            }
+            catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException)
+            {
+                if (!IsDisposed)
+                    MessageBox.Show(this, $"Ders kaydı doğrulanamadı.\n{hata.Message}");
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    txtDersAdi.Enabled = true;
+                    btnDersEkle.Enabled = true;
+                    txtDersAdi.Focus();
+                }
             }
         }
     }
