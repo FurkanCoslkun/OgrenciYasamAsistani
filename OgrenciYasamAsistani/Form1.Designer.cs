@@ -31,6 +31,7 @@
             lblDersAdi = new DevExpress.XtraEditors.LabelControl();
             txtDersAdi = new DevExpress.XtraEditors.TextEdit();
             btnDersEkle = new DevExpress.XtraEditors.SimpleButton();
+            btnTakvim = new DevExpress.XtraEditors.SimpleButton();
             lstDersler = new DevExpress.XtraEditors.ListBoxControl();
             ((System.ComponentModel.ISupportInitialize)txtDersAdi.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)lstDersler).BeginInit();
@@ -59,6 +60,15 @@
             btnDersEkle.Size = new Size(108, 25);
             btnDersEkle.TabIndex = 1;
             btnDersEkle.Text = "Ders Ekle";
+            //
+            // btnTakvim
+            //
+            btnTakvim.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnTakvim.Location = new Point(709, 4);
+            btnTakvim.Name = "btnTakvim";
+            btnTakvim.Size = new Size(108, 24);
+            btnTakvim.TabIndex = 3;
+            btnTakvim.Text = "Takvim";
             // 
             // lstDersler
             // 
@@ -77,6 +87,7 @@
             Controls.Add(lblDersAdi);
             Controls.Add(txtDersAdi);
             Controls.Add(btnDersEkle);
+            Controls.Add(btnTakvim);
             Controls.Add(lstDersler);
             MinimumSize = new Size(340, 220);
             Name = "Form1";
@@ -92,6 +103,7 @@
         private DevExpress.XtraEditors.LabelControl lblDersAdi;
         private DevExpress.XtraEditors.TextEdit txtDersAdi;
         private DevExpress.XtraEditors.SimpleButton btnDersEkle;
+        private DevExpress.XtraEditors.SimpleButton btnTakvim;
         private DevExpress.XtraEditors.ListBoxControl lstDersler;
     }
 }

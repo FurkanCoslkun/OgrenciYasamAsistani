@@ -18,6 +18,13 @@ namespace OgrenciYasamAsistani
             btnDersEkle.Enabled = false;
             Shown += Form1_Shown; // Form ilk kez göründüğünde bu metot çalışır.
             btnDersEkle.Click += DersEkle_Click;
+            btnTakvim.Click += TakvimAc_Click;
+        }
+
+        private void TakvimAc_Click(object? sender, EventArgs e)
+        {
+            using var takvimFormu = new FrmTakvim();
+            takvimFormu.ShowDialog(this); // Takvim kapanınca kullanıcı ders ekranına döner.
         }
 
         private async void Form1_Shown(object? sender, EventArgs e)
