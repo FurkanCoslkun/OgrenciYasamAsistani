@@ -10,3 +10,12 @@ Content-Type: application/json
 {
   "dersAdi": "Veri Yapıları"
 }
+
+###
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler
+Content-Type: application/json
+
+{
+  "baslik": "Veri Yapıları tekrar et",
+  "tarihler": ["2026-12-14", "2026-12-16"]
+}
