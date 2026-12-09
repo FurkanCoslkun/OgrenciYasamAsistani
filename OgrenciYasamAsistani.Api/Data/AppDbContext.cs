@@ -11,5 +11,7 @@ namespace OgrenciYasamAsistani.Api.Data
         }
 
         public DbSet<Ders> Dersler => Set<Ders>(); // Ders kayıtlarını sorgulamak ve eklemek için kullanacağımız özellik.
+        public DbSet<Gorev> Gorevler => Set<Gorev>();
+        public DbSet<GorevTarihi> GorevTarihleri => Set<GorevTarihi>();
     }
 }

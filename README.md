@@ -17,5 +17,5 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 1 (`Dersler`) | En az 15 |
+| Veri tablosu | 3 (`Dersler`, `Gorevler`, `GorevTarihleri`) | En az 15 |
 | WinForms formu | 2 (ders ekranı ve görev takvimi) | En az 15 |
