@@ -28,12 +28,31 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
+            lstDersler = new DevExpress.XtraEditors.ListBoxControl();
+            ((System.ComponentModel.ISupportInitialize)lstDersler).BeginInit();
+            SuspendLayout();
+            // 
+            // lstDersler
+            // 
+            lstDersler.Location = new Point(12, 12);
+            lstDersler.Name = "lstDersler";
+            lstDersler.Size = new Size(120, 95);
+            lstDersler.TabIndex = 0;
+            // 
+            // Form1
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(829, 450);
+            Controls.Add(lstDersler);
+            Name = "Form1";
             Text = "Öğrenci Yaşam Asistanı";
+            ((System.ComponentModel.ISupportInitialize)lstDersler).EndInit();
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private DevExpress.XtraEditors.ListBoxControl lstDersler;
     }
 }
