@@ -6,12 +6,6 @@ namespace OgrenciYasamAsistani
 {
     public partial class Form1 : Form
     {
-        // Masaüstü uygulamasının API'ye istek göndermesini sağlar.
-        private static readonly HttpClient api = new()
-        {
-            BaseAddress = new Uri("http://localhost:5246/")
-        };
-
         public Form1()
         {
             InitializeComponent();
@@ -39,7 +33,7 @@ namespace OgrenciYasamAsistani
             try
             {
                 // API'den dersleri ister ve gelen JSON'u C# listesine çevirir.
-                var dersler = await api.GetFromJsonAsync<List<DersListesiSatiri>>("api/dersler");
+                var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<DersListesiSatiri>>("api/dersler");
 
                 if (IsDisposed) return; // Yanıt gelmeden form kapatılmış olabilir.
 
@@ -69,7 +63,7 @@ namespace OgrenciYasamAsistani
             txtDersAdi.Enabled = false;
             try
             {
-                using var yanit = await api.PostAsJsonAsync("api/dersler", new { dersAdi });
+                using var yanit = await ApiBaglantisi.Istemci.PostAsJsonAsync("api/dersler", new { dersAdi });
                 yanit.EnsureSuccessStatusCode();
 
                 if (IsDisposed) return;
