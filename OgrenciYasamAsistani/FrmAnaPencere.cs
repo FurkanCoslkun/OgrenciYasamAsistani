@@ -1,0 +1,46 @@
+using DevExpress.XtraEditors;
+
+namespace OgrenciYasamAsistani
+{
+    public partial class FrmAnaPencere : Form
+    {
+        private readonly Dictionary<string, Form> sayfalar = new();
+        private Form? aktifSayfa;
+
+        public FrmAnaPencere()
+        {
+            InitializeComponent();
+            btnAnaSayfa.Click += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
+            btnDersler.Click += (_, _) => SayfaAc("Dersler", () => new Form1(), btnDersler);
+            btnTakvim.Click += (_, _) => SayfaAc("Takvim", () => new FrmTakvim(), btnTakvim);
+            btnHaftalikPlan.Click += (_, _) => SayfaAc("Haftalık Plan", () => new FrmHaftalikPlan(), btnHaftalikPlan);
+            Shown += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
+        }
+
+        private void SayfaAc(string baslik, Func<Form> olustur, SimpleButton secilenDugme)
+        {
+            // Her ekranı bir kez oluştururuz; geçişte yazılan bilgiler kaybolmaz.
+            if (!sayfalar.TryGetValue(baslik, out var sayfa))
+            {
+                sayfa = olustur();
+                sayfa.TopLevel = false; // Formu ayrı pencere yerine içerik alanına yerleştirir.
+                sayfa.FormBorderStyle = FormBorderStyle.None;
+                sayfa.MinimumSize = Size.Empty;
+                sayfa.Dock = DockStyle.Fill;
+                pnlIcerik.Controls.Add(sayfa);
+                sayfalar.Add(baslik, sayfa);
+            }
+
+            if (aktifSayfa != sayfa)
+                aktifSayfa?.Hide();
+            aktifSayfa = sayfa;
+            sayfa.Show();
+            sayfa.BringToFront();
+            lblBaslik.Text = baslik;
+
+            // Açık olan sayfanın menü düğmesini belirginleştirir.
+            foreach (var dugme in new[] { btnAnaSayfa, btnDersler, btnTakvim, btnHaftalikPlan })
+                dugme.Enabled = dugme != secilenDugme;
+        }
+    }
+}
