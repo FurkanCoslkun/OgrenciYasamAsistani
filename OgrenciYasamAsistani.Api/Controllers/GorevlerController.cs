@@ -16,6 +16,41 @@ namespace OgrenciYasamAsistani.Api.Controllers
             _context = context;
         }
 
+        [HttpGet("haftalik")]
+        public async Task<IActionResult> HaftalikGorevler(
+    [FromQuery] DateOnly? pazartesi,
+    CancellationToken iptal)
+        {
+            // Haftanın başlangıcı için geçerli bir pazartesi bekler.
+            if (pazartesi is null ||
+                pazartesi.Value.DayOfWeek != DayOfWeek.Monday ||
+                pazartesi.Value > DateOnly.MaxValue.AddDays(-7))
+            {
+                return BadRequest("Geçerli bir pazartesi tarihi gönder.");
+            }
+
+            var baslangic = pazartesi.Value;
+            var bitis = baslangic.AddDays(7);
+
+            // SQL'de denediğimiz JOIN ve tarih filtresinin C# karşılığı.
+            var kayitlar = await (
+                from tarih in _context.GorevTarihleri.AsNoTracking()
+                join gorev in _context.Gorevler.AsNoTracking()
+                    on tarih.GorevId equals gorev.GorevId
+                where tarih.Tarih >= baslangic && tarih.Tarih < bitis
+                orderby tarih.Tarih, gorev.GorevId
+                select new
+                {
+                    tarih.GorevTarihiId,
+                    gorev.GorevId,
+                    gorev.Baslik,
+                    tarih.Tarih,
+                    tarih.TamamlandiMi
+                }
+            ).ToListAsync(iptal);
+
+            return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
+        }
         [HttpPost]
         public async Task<IActionResult> GorevEkle(GorevEklemeIstegi istek, CancellationToken iptal)
         {
