@@ -21,4 +21,4 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 | Veri tablosu | 3 (`Dersler`, `Gorevler`, `GorevTarihleri`) | En az 15 |
 | WinForms formu | 5 (ana pencere, ana sayfa, ders ekranı, görev takvimi ve haftalık plan) | En az 15 |
 
-Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa günlük özetler için hazırlanmıştır; henüz görev ve bütçe verisi göstermez. Haftalık Plan düğmesi plan ekranını açar. Haftalık Plan açıldığında ve takvimden geri dönüldüğünde liste yenilenir. Yenile düğmesiyle de tekrar yüklenebilir.
+Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

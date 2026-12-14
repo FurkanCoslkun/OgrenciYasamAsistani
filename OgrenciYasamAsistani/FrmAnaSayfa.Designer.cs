@@ -4,13 +4,18 @@ namespace OgrenciYasamAsistani
     {
         private DevExpress.XtraEditors.LabelControl lblTarih;
         private DevExpress.XtraEditors.LabelControl lblHosGeldin;
-        private Label lblOzet;
+        private DevExpress.XtraEditors.LabelControl lblGorevBaslik;
+        private DevExpress.XtraEditors.ListBoxControl lstBugunkuGorevler;
+        private DevExpress.XtraEditors.LabelControl lblGorevOzeti;
 
         private void InitializeComponent()
         {
             lblTarih = new DevExpress.XtraEditors.LabelControl();
             lblHosGeldin = new DevExpress.XtraEditors.LabelControl();
-            lblOzet = new Label();
+            lblGorevBaslik = new DevExpress.XtraEditors.LabelControl();
+            lstBugunkuGorevler = new DevExpress.XtraEditors.ListBoxControl();
+            lblGorevOzeti = new DevExpress.XtraEditors.LabelControl();
+            ((System.ComponentModel.ISupportInitialize)lstBugunkuGorevler).BeginInit();
             SuspendLayout();
             lblHosGeldin.Location = new Point(20, 20);
             lblHosGeldin.Name = "lblHosGeldin";
@@ -18,19 +23,31 @@ namespace OgrenciYasamAsistani
             lblTarih.Location = new Point(20, 52);
             lblTarih.Name = "lblTarih";
             lblTarih.Text = "Bugün";
-            lblOzet.Location = new Point(20, 96);
-            lblOzet.Size = new Size(720, 240);
-            lblOzet.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblOzet.Name = "lblOzet";
-            lblOzet.Text = "Bugünkü görevler\nGörev özeti bir sonraki adımda burada gösterilecek.\n\nDers programı, çalışma süresi ve bütçe özetleri\nBu özellikleri geliştirdikçe günlük özetlerini buraya ekleyeceğiz.\n\nSoldaki menüden Dersler, Takvim ve Haftalık Plan ekranlarına geçebilirsin.";
+            lblGorevBaslik.Location = new Point(20, 96);
+            lblGorevBaslik.Name = "lblGorevBaslik";
+            lblGorevBaslik.Text = "Bugünkü Görevler";
+            lstBugunkuGorevler.AccessibleName = "Bugünkü görevler";
+            lstBugunkuGorevler.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            lstBugunkuGorevler.HorizontalScrollbar = true;
+            lstBugunkuGorevler.Location = new Point(20, 120);
+            lstBugunkuGorevler.Name = "lstBugunkuGorevler";
+            lstBugunkuGorevler.Size = new Size(760, 332);
+            lstBugunkuGorevler.TabIndex = 0;
+            lblGorevOzeti.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            lblGorevOzeti.Location = new Point(20, 466);
+            lblGorevOzeti.Name = "lblGorevOzeti";
+            lblGorevOzeti.Text = "Görevler yükleniyor…";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 500);
             Controls.Add(lblHosGeldin);
             Controls.Add(lblTarih);
-            Controls.Add(lblOzet);
+            Controls.Add(lblGorevBaslik);
+            Controls.Add(lstBugunkuGorevler);
+            Controls.Add(lblGorevOzeti);
             Name = "FrmAnaSayfa";
             Text = "Ana Sayfa";
+            ((System.ComponentModel.ISupportInitialize)lstBugunkuGorevler).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }

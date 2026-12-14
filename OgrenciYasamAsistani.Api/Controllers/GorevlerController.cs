@@ -16,6 +16,35 @@ namespace OgrenciYasamAsistani.Api.Controllers
             _context = context;
         }
 
+        [HttpGet("gunluk")]
+        public async Task<IActionResult> GunlukGorevler(
+            [FromQuery] DateOnly? tarih,
+            CancellationToken iptal)
+        {
+            // Tarih gönderilmediyse 400 Bad Request döndürür.
+            if (tarih is null)
+                return BadRequest("Geçerli bir tarih gönder.");
+
+            var kayitlar = await (
+                from gt in _context.GorevTarihleri.AsNoTracking()
+                // Her tarih kaydını görevin başlığıyla eşleştirir.
+                join g in _context.Gorevler.AsNoTracking()
+                    on gt.GorevId equals g.GorevId
+                where gt.Tarih == tarih.Value // Sadece istenen günü getirir.
+                orderby gt.TamamlandiMi, g.GorevId // Bekleyen görevler önce gelir.
+                select new
+                {
+                    gt.GorevTarihiId,
+                    g.GorevId,
+                    g.Baslik,
+                    gt.Tarih,
+                    gt.TamamlandiMi
+                }
+            ).ToListAsync(iptal);
+
+            return Ok(kayitlar); // O gün görev yoksa boş liste döner.
+        }
+
         [HttpGet("haftalik")]
         public async Task<IActionResult> HaftalikGorevler(
     [FromQuery] DateOnly? pazartesi,
