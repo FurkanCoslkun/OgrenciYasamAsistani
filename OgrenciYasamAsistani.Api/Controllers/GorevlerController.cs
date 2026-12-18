@@ -80,6 +80,26 @@ namespace OgrenciYasamAsistani.Api.Controllers
 
             return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
         }
+
+        [HttpPut("tarihler/{gorevTarihiId:int}/durum")]
+        public async Task<IActionResult> GorevDurumuGuncelle(
+            int gorevTarihiId,
+            GorevDurumIstegi istek,
+            CancellationToken iptal)
+        {
+            // Aynı görevin diğer günlerini etkilememek için tarih kaydının kimliğini kullanırız.
+            var gorevTarihi = await _context.GorevTarihleri
+                .FirstOrDefaultAsync(g => g.GorevTarihiId == gorevTarihiId, iptal);
+
+            if (gorevTarihi == null)
+                return NotFound("Görev tarihi bulunamadı.");
+
+            gorevTarihi.TamamlandiMi = istek.TamamlandiMi;
+            await _context.SaveChangesAsync(iptal); // EF Core değişen durumu SQL Server'a kaydeder.
+
+            return NoContent(); // 204: Güncelleme başarılı.
+        }
+
         [HttpPost]
         public async Task<IActionResult> GorevEkle(GorevEklemeIstegi istek, CancellationToken iptal)
         {

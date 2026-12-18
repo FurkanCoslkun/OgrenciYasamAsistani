@@ -9,6 +9,7 @@
 3. Başlangıç projesi olarak `OgrenciYasamAsistani` seçiliyken `Ctrl+F5` ile ana pencereyi aç.
 4. Sol menüdeki **Takvim** düğmesine bas. Bir günü seçmek için tıkla. Seçime ayrı bir gün eklemek için Ctrl tuşunu basılı tutarak o güne tıkla.
 5. Görev başlığını yaz ve **Görev Ekle** düğmesine bas. Kaydedilen gün sayısı takvimin altında görünür.
+6. **Ana Sayfa** veya **Haftalık Plan** ekranında bir görev seç. **Tamamla** yalnızca seçilen günün durumunu değiştirir. Aynı satırda **Geri Al** ile görevi yeniden bekleyen duruma getirebilirsin.
 
 ## Geliştirme sırası
 

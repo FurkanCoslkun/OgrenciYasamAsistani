@@ -7,6 +7,7 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.LabelControl lblGorevBaslik;
         private DevExpress.XtraEditors.ListBoxControl lstBugunkuGorevler;
         private DevExpress.XtraEditors.LabelControl lblGorevOzeti;
+        private DevExpress.XtraEditors.SimpleButton btnGorevDurumu;
 
         private void InitializeComponent()
         {
@@ -15,6 +16,7 @@ namespace OgrenciYasamAsistani
             lblGorevBaslik = new DevExpress.XtraEditors.LabelControl();
             lstBugunkuGorevler = new DevExpress.XtraEditors.ListBoxControl();
             lblGorevOzeti = new DevExpress.XtraEditors.LabelControl();
+            btnGorevDurumu = new DevExpress.XtraEditors.SimpleButton();
             ((System.ComponentModel.ISupportInitialize)lstBugunkuGorevler).BeginInit();
             SuspendLayout();
             lblHosGeldin.Location = new Point(20, 20);
@@ -37,6 +39,13 @@ namespace OgrenciYasamAsistani
             lblGorevOzeti.Location = new Point(20, 466);
             lblGorevOzeti.Name = "lblGorevOzeti";
             lblGorevOzeti.Text = "Görevler yükleniyor…";
+            btnGorevDurumu.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnGorevDurumu.Enabled = false;
+            btnGorevDurumu.Location = new Point(668, 458);
+            btnGorevDurumu.Name = "btnGorevDurumu";
+            btnGorevDurumu.Size = new Size(112, 28);
+            btnGorevDurumu.TabIndex = 1;
+            btnGorevDurumu.Text = "Tamamla";
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 500);
@@ -45,6 +54,7 @@ namespace OgrenciYasamAsistani
             Controls.Add(lblGorevBaslik);
             Controls.Add(lstBugunkuGorevler);
             Controls.Add(lblGorevOzeti);
+            Controls.Add(btnGorevDurumu);
             Name = "FrmAnaSayfa";
             Text = "Ana Sayfa";
             ((System.ComponentModel.ISupportInitialize)lstBugunkuGorevler).EndInit();

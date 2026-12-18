@@ -1,4 +1,5 @@
 @OgrenciYasamAsistani.Api_HostAddress = http://localhost:5246
+@gorevTarihiId = 1
 
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -18,4 +19,27 @@ Content-Type: application/json
 {
   "baslik": "Veri Yapıları tekrar et",
   "tarihler": ["2026-12-14", "2026-12-16"]
+}
+
+###
+# Haftayı listele. Yukarıdaki gorevTarihiId için istediğin günün kimliğini kullan.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/haftalik?pazartesi=2026-12-14
+Accept: application/json
+
+###
+# Seçilen günün görevini tamamla.
+PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{gorevTarihiId}}/durum
+Content-Type: application/json
+
+{
+  "tamamlandiMi": true
+}
+
+###
+# Aynı günün görevini tekrar bekleyen duruma getir.
+PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{gorevTarihiId}}/durum
+Content-Type: application/json
+
+{
+  "tamamlandiMi": false
 }

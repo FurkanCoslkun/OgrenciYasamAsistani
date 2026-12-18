@@ -8,6 +8,7 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.ListBoxControl lstHaftalikGorevler;
         private Label lblDurum;
         private DevExpress.XtraEditors.SimpleButton btnYenile;
+        private DevExpress.XtraEditors.SimpleButton btnGorevDurumu;
 
         private void InitializeComponent()
         {
@@ -17,6 +18,7 @@ namespace OgrenciYasamAsistani
             lstHaftalikGorevler = new DevExpress.XtraEditors.ListBoxControl();
             lblDurum = new Label();
             btnYenile = new DevExpress.XtraEditors.SimpleButton();
+            btnGorevDurumu = new DevExpress.XtraEditors.SimpleButton();
             ((System.ComponentModel.ISupportInitialize)lstHaftalikGorevler).BeginInit();
             SuspendLayout();
             //
@@ -60,7 +62,7 @@ namespace OgrenciYasamAsistani
             lstHaftalikGorevler.HorizontalScrollbar = true;
             lblDurum.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblDurum.Location = new Point(12, 454);
-            lblDurum.Size = new Size(652, 36);
+            lblDurum.Size = new Size(532, 36);
             lblDurum.Name = "lblDurum";
             lblDurum.TextAlign = ContentAlignment.MiddleLeft;
             btnYenile.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -68,7 +70,14 @@ namespace OgrenciYasamAsistani
             btnYenile.Size = new Size(112, 28);
             btnYenile.Name = "btnYenile";
             btnYenile.Text = "Yenile";
-            btnYenile.TabIndex = 3;
+            btnYenile.TabIndex = 4;
+            btnGorevDurumu.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnGorevDurumu.Enabled = false;
+            btnGorevDurumu.Location = new Point(556, 458);
+            btnGorevDurumu.Name = "btnGorevDurumu";
+            btnGorevDurumu.Size = new Size(112, 28);
+            btnGorevDurumu.TabIndex = 3;
+            btnGorevDurumu.Text = "Tamamla";
             //
             // FrmHaftalikPlan
             //
@@ -81,6 +90,7 @@ namespace OgrenciYasamAsistani
             Controls.Add(lstHaftalikGorevler);
             Controls.Add(lblDurum);
             Controls.Add(btnYenile);
+            Controls.Add(btnGorevDurumu);
             MinimumSize = new Size(520, 320);
             Name = "FrmHaftalikPlan";
             StartPosition = FormStartPosition.CenterParent;
