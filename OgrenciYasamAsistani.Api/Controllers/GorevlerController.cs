@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OgrenciYasamAsistani.Api.Data;
 using OgrenciYasamAsistani.Api.Models;
+using System.Data;
 
 namespace OgrenciYasamAsistani.Api.Controllers
 {
@@ -117,6 +118,50 @@ namespace OgrenciYasamAsistani.Api.Controllers
             await _context.SaveChangesAsync(iptal); // EF Core değişen durumu SQL Server'a kaydeder.
 
             return NoContent(); // 204: Güncelleme başarılı.
+        }
+
+        [HttpDelete("tarihler/{gorevTarihiId:int}")]
+        public async Task<IActionResult> GorevTarihiSil(int gorevTarihiId, CancellationToken iptal)
+        {
+            // İki silme isteği aynı anda gelse bile görev tarihsiz kalmasın.
+            await using var islem = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, iptal);
+
+            var tarih = await _context.GorevTarihleri
+                .FirstOrDefaultAsync(t => t.GorevTarihiId == gorevTarihiId, iptal);
+
+            if (tarih is null)
+                return NotFound("Görev tarihi bulunamadı.");
+
+            // Aynı görevin seçilen gün dışında başka bir tarihi var mı?
+            bool baskaTarihVar = await _context.GorevTarihleri.AnyAsync(
+                t => t.GorevId == tarih.GorevId && t.GorevTarihiId != gorevTarihiId, iptal);
+
+            if (!baskaTarihVar)
+                return Conflict("Bu görevin tek tarihi kaldı. Son tarih tek başına silinemez.");
+
+            _context.GorevTarihleri.Remove(tarih); // Yalnızca seçilen günü silmek üzere işaretler.
+            await _context.SaveChangesAsync(iptal); // SQL Server'a DELETE komutunu gönderir.
+            await islem.CommitAsync(iptal); // Silme işlemini kalıcı hale getirir.
+
+            return NoContent();
+        }
+
+        [HttpDelete("{gorevId:int}")]
+        public async Task<IActionResult> GorevSil(int gorevId, CancellationToken iptal)
+        {
+            // Aynı başlığa sahip görevler olabilir. Silinecek görevi kimliğiyle buluruz.
+            var gorev = await _context.Gorevler
+                .FirstOrDefaultAsync(g => g.GorevId == gorevId, iptal);
+
+            if (gorev is null)
+                return NotFound("Görev bulunamadı.");
+
+            _context.Gorevler.Remove(gorev); // Ana görevi silmek üzere işaretler.
+            // SQL Server, ON DELETE CASCADE sayesinde bu görevin tüm tarihlerini de siler.
+            await _context.SaveChangesAsync(iptal);
+
+            return NoContent();
         }
 
         [HttpPost]

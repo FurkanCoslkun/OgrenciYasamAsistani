@@ -11,6 +11,7 @@
 5. Görev başlığını yaz ve **Görev Ekle** düğmesine bas. Kaydedilen gün sayısı takvimin altında görünür.
 6. **Ana Sayfa** veya **Haftalık Plan** ekranında bir görev seç. **Tamamla** yalnızca seçilen günün durumunu değiştirir. Aynı satırda **Geri Al** ile görevi yeniden bekleyen duruma getirebilirsin.
 7. **Düzenle** ile seçtiğin görevin başlığını değiştir. Yeni başlık o görevin tüm tarihlerinde görünür. Her günün tamamlanma durumu korunur.
+8. **Sil** penceresinde **Sadece bu günü sil** ile seçtiğin tarihi kaldırabilirsin. **Tüm günlerden sil** seçeneği onayından sonra görevi bütün haftalardan kalıcı olarak kaldırır. Tek tarih kaldığında görevi silmek için bu ikinci seçeneği kullan.
 
 ## Geliştirme sırası
 
@@ -21,6 +22,6 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
 | Veri tablosu | 3 (`Dersler`, `Gorevler`, `GorevTarihleri`) | En az 15 |
-| WinForms formu | 5 (ana pencere, ana sayfa, ders ekranı, görev takvimi ve haftalık plan) | En az 15 |
+| WinForms formu | 6 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan ve görev silme) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

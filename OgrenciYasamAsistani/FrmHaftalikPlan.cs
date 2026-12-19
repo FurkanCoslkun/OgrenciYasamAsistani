@@ -17,7 +17,7 @@ namespace OgrenciYasamAsistani
             var bugun = DateOnly.FromDateTime(DateTime.Today);
             pazartesi = bugun.AddDays(-(((int)bugun.DayOfWeek + 6) % 7));
             lstHaftalikGorevler.DisplayMember = nameof(HaftalikGorevSatiri.Ozet);
-            GorevDugmeleri.Bagla(lstHaftalikGorevler, btnGorevDurumu, btnDuzenle,
+            GorevDugmeleri.Bagla(lstHaftalikGorevler, btnGorevDurumu, btnDuzenle, btnSil,
                 lblDurum, GorevleriYukleAsync);
             btnOncekiHafta.Click += async (_, _) => await HaftaDegistirAsync(-7);
             btnSonrakiHafta.Click += async (_, _) => await HaftaDegistirAsync(7);

@@ -1,6 +1,8 @@
 @OgrenciYasamAsistani.Api_HostAddress = http://localhost:5246
 @gorevId = 1
 @gorevTarihiId = 1
+@silinecekGorevTarihiId = 0
+@silinecekGorevId = 0
 
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -53,3 +55,13 @@ Content-Type: application/json
 {
   "tamamlandiMi": false
 }
+
+###
+# Haftalık listeden silmek istediğin günün gorevTarihiId değerini bul.
+# Yukarıdaki silinecekGorevTarihiId değerini değiştir. Bu istek o günü kalıcı olarak siler.
+DELETE {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{silinecekGorevTarihiId}}
+
+###
+# Dikkat! Bu istek görevi tüm tarihlerden kalıcı olarak siler.
+# Yukarıdaki silinecekGorevId alanına haftalık listeden aldığın gorevId değerini yaz.
+DELETE {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/{{silinecekGorevId}}

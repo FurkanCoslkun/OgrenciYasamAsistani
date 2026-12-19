@@ -13,7 +13,7 @@ namespace OgrenciYasamAsistani
         {
             InitializeComponent();
             lstBugunkuGorevler.DisplayMember = nameof(HaftalikGorevSatiri.Ozet);
-            GorevDugmeleri.Bagla(lstBugunkuGorevler, btnGorevDurumu, btnDuzenle,
+            GorevDugmeleri.Bagla(lstBugunkuGorevler, btnGorevDurumu, btnDuzenle, btnSil,
                 lblGorevOzeti, BugunkuGorevleriYukleAsync);
             VisibleChanged += async (_, _) =>
             {
