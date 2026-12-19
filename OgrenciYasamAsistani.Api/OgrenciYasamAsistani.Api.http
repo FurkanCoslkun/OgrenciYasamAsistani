@@ -30,6 +30,11 @@ GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/haftalik?pazartesi=202
 Accept: application/json
 
 ###
+# Takvimde görev bulunan günlerin toplam ve tamamlanan görev sayılarını getir.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/takvim-ozeti?baslangic=2026-12-01&bitis=2026-12-31
+Accept: application/json
+
+###
 # Haftalık listeden görevin gorevId değerini seç. Başlık tüm günlerde değişir.
 PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/{{gorevId}}/baslik
 Content-Type: application/json

@@ -8,6 +8,7 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnGorevEkle;
         private TableLayoutPanel pnlTakvim;
         private DevExpress.XtraEditors.Controls.CalendarControl takvim;
+        private DevExpress.XtraEditors.LabelControl lblRenkler;
         private DevExpress.XtraEditors.LabelControl lblSecilenTarih;
         private DevExpress.XtraEditors.SimpleButton btnYenile;
         private DevExpress.XtraEditors.ListBoxControl lstSecilenGunGorevleri;
@@ -22,6 +23,7 @@ namespace OgrenciYasamAsistani
             btnGorevEkle = new DevExpress.XtraEditors.SimpleButton();
             pnlTakvim = new TableLayoutPanel();
             takvim = new DevExpress.XtraEditors.Controls.CalendarControl();
+            lblRenkler = new DevExpress.XtraEditors.LabelControl();
             lblSecilenTarih = new DevExpress.XtraEditors.LabelControl();
             btnYenile = new DevExpress.XtraEditors.SimpleButton();
             lstSecilenGunGorevleri = new DevExpress.XtraEditors.ListBoxControl();
@@ -83,7 +85,8 @@ namespace OgrenciYasamAsistani
             pnlTakvim.Name = "pnlTakvim";
             pnlTakvim.TabIndex = 1;
             pnlTakvim.Controls.Add(takvim, 0, 0);
-            pnlTakvim.SetRowSpan(takvim, 3);
+            pnlTakvim.SetRowSpan(takvim, 2);
+            pnlTakvim.Controls.Add(lblRenkler, 0, 2);
             pnlTakvim.Controls.Add(lblSecilenTarih, 1, 0);
             pnlTakvim.Controls.Add(btnYenile, 2, 0);
             pnlTakvim.Controls.Add(lstSecilenGunGorevleri, 1, 1);
@@ -101,6 +104,17 @@ namespace OgrenciYasamAsistani
             takvim.Name = "takvim";
             takvim.SelectionMode = DevExpress.XtraEditors.Repository.CalendarSelectionMode.Multiple;
             takvim.TabIndex = 0;
+            //
+            // Takvim renklerinin açıklaması
+            //
+            lblRenkler.Name = "lblRenkler";
+            lblRenkler.AllowHtmlString = true;
+            lblRenkler.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            lblRenkler.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+            lblRenkler.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            lblRenkler.Dock = DockStyle.Fill;
+            lblRenkler.Margin = new Padding(0, 0, 12, 0);
+            lblRenkler.Text = "Görev renkleri yükleniyor…";
             //
             // Seçilen günün görevleri
             //

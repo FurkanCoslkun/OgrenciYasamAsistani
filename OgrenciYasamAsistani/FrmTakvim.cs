@@ -1,3 +1,5 @@
+using DevExpress.Utils;
+using DevExpress.XtraEditors.Calendar;
 using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -8,25 +10,104 @@ namespace OgrenciYasamAsistani
     public partial class FrmTakvim : Form
     {
         private CancellationTokenSource? yukleme;
+        private CancellationTokenSource? ozetYukleme;
+        private (DateTime Baslangic, DateTime Bitis)? ozetAraligi;
+        private Dictionary<DateOnly, TakvimGunOzeti> gunOzetleri = new();
+        private static readonly Color BekleyenRengi = Color.FromArgb(198, 79, 0);
+        private static readonly Color TamamlananRengi = Color.FromArgb(20, 122, 67);
 
         public FrmTakvim()
         {
             InitializeComponent();
             lstSecilenGunGorevleri.DisplayMember = nameof(HaftalikGorevSatiri.GunlukOzet);
             takvim.SetSelection(DateTime.Today);
+            takvim.CustomDrawDayNumberCell += GunuRenklendir;
+            // Ay okları ve pencere boyutu değişiklikleri de görünen tarih aralığını değiştirebilir.
+            takvim.PaintEx += async (_, _) => await TakvimOzetiniYukleAsync();
             takvim.SelectionChanged += async (_, _) => await SecilenGunGorevleriniYukleAsync();
             takvim.DateTimeChanged += async (_, _) => await SecilenGunGorevleriniYukleAsync();
-            btnYenile.Click += async (_, _) => await SecilenGunGorevleriniYukleAsync();
+            btnYenile.Click += async (_, _) => await TakvimiYenileAsync();
             btnGorevEkle.Click += GorevEkle_Click;
             VisibleChanged += async (_, _) =>
             {
                 // Diğer ekranlarda değiştirilen görevleri takvime dönünce tekrar okur.
                 if (Visible)
-                    await SecilenGunGorevleriniYukleAsync();
+                    await TakvimiYenileAsync();
                 else
-                    yukleme?.Cancel();
+                    YuklemeleriDurdur();
             };
-            Disposed += (_, _) => yukleme?.Cancel();
+            Disposed += (_, _) => YuklemeleriDurdur();
+        }
+
+        private void YuklemeleriDurdur()
+        {
+            yukleme?.Cancel();
+            ozetYukleme?.Cancel();
+        }
+
+        private Task TakvimiYenileAsync()
+        {
+            return Task.WhenAll(SecilenGunGorevleriniYukleAsync(), TakvimOzetiniYukleAsync(yenile: true));
+        }
+
+        private async Task TakvimOzetiniYukleAsync(bool yenile = false)
+        {
+            if (IsDisposed || !Visible) return;
+
+            var baslangic = takvim.GetStartDate();
+            var bitis = takvim.GetEndDate();
+            // Takvim tekrar çizilse bile aynı aylar için yeniden istek göndermeyiz.
+            if (!yenile && ozetAraligi == (baslangic, bitis)) return;
+            ozetAraligi = (baslangic, bitis);
+
+            ozetYukleme?.Cancel();
+            using var istek = new CancellationTokenSource();
+            ozetYukleme = istek;
+            try
+            {
+                // Hızlı ay geçişlerinde yalnızca son görünen ayları sorgularız.
+                await Task.Delay(150, istek.Token);
+                string adres = FormattableString.Invariant(
+                    $"api/gorevler/takvim-ozeti?baslangic={baslangic:yyyy-MM-dd}&bitis={bitis:yyyy-MM-dd}");
+                var gunler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<TakvimGunOzeti>>(adres, istek.Token);
+                if (IsDisposed || istek.IsCancellationRequested) return;
+                if (gunler is null) throw new JsonException("Takvim özeti alınamadı.");
+
+                gunOzetleri = gunler.ToDictionary(gun => gun.Tarih);
+                lblRenkler.Text = $"<color={ColorTranslator.ToHtml(BekleyenRengi)}>● Bekleyen</color>   " +
+                    $"<color={ColorTranslator.ToHtml(TamamlananRengi)}>● Tamamlandı</color>   " +
+                    "<color=#3565A5>● Seçili gün</color>";
+                takvim.Invalidate(); // Yeni sayılarla günleri tekrar çizdirir.
+            }
+            catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
+            {
+                if (IsDisposed || istek.IsCancellationRequested) return;
+                gunOzetleri.Clear();
+                lblRenkler.Text = "Renkler yüklenemedi. Yenile'ye bas.";
+                takvim.Invalidate();
+            }
+            finally
+            {
+                if (ozetYukleme == istek) ozetYukleme = null;
+            }
+        }
+
+        private void GunuRenklendir(object? sender, CustomDrawDayNumberCellEventArgs e)
+        {
+            // Seçili günlerin mavi vurgusunu ve görevsiz günlerin görünümünü korur.
+            var tarih = DateOnly.FromDateTime(e.DateTime);
+            if (e.Selected || !gunOzetleri.TryGetValue(tarih, out var gun)) return;
+
+            // DevExpress aynı stili birden çok gün için kullanabilir. Sadece bu hücrenin kopyasını değiştiririz.
+            using var stil = (AppearanceObject)e.Style.Clone();
+            bool tamamlandi = gun.TamamlananGorev == gun.ToplamGorev;
+            stil.ForeColor = tamamlandi ? TamamlananRengi : BekleyenRengi;
+            stil.BackColor = tamamlandi ? Color.FromArgb(224, 245, 232) : Color.FromArgb(255, 239, 213);
+            using var kalinYazi = new Font(stil.Font, FontStyle.Bold);
+            stil.Font = kalinYazi;
+            e.Style = stil;
+            e.DefaultDraw();
+            e.Handled = true;
         }
 
         private SortedSet<DateOnly> SeciliTarihleriAl()
@@ -151,8 +232,8 @@ namespace OgrenciYasamAsistani
                 }
             }
 
-            // Kayıt başarılıysa açık günün listesini API'den tekrar alır.
-            await SecilenGunGorevleriniYukleAsync();
+            // Yeni görev birden fazla günün rengini değiştirebilir.
+            await TakvimiYenileAsync();
         }
     }
 }

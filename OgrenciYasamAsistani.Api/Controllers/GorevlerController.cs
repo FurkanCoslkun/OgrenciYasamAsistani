@@ -46,6 +46,35 @@ namespace OgrenciYasamAsistani.Api.Controllers
             return Ok(kayitlar); // O gün görev yoksa boş liste döner.
         }
 
+        [HttpGet("takvim-ozeti")]
+        public async Task<IActionResult> TakvimOzeti(
+            [FromQuery] DateOnly? baslangic,
+            [FromQuery] DateOnly? bitis,
+            CancellationToken iptal)
+        {
+            if (baslangic is null || bitis is null)
+                return BadRequest("Başlangıç ve bitiş tarihlerini gönder.");
+
+            if (baslangic.Value > bitis.Value)
+                return BadRequest("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
+
+            // İlk ve son gün dahil. SQL'deki GROUP BY ile her tarih için tek satır döner.
+            var gunler = await _context.GorevTarihleri
+                .AsNoTracking()
+                .Where(g => g.Tarih >= baslangic.Value && g.Tarih <= bitis.Value)
+                .GroupBy(g => g.Tarih)
+                .OrderBy(grup => grup.Key)
+                .Select(grup => new
+                {
+                    Tarih = grup.Key,
+                    ToplamGorev = grup.Count(),
+                    TamamlananGorev = grup.Count(g => g.TamamlandiMi)
+                })
+                .ToListAsync(iptal);
+
+            return Ok(gunler); // Görev bulunmayan günler listede yer almaz.
+        }
+
         [HttpGet("haftalik")]
         public async Task<IActionResult> HaftalikGorevler(
     [FromQuery] DateOnly? pazartesi,
