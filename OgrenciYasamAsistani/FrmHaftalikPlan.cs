@@ -92,6 +92,8 @@ namespace OgrenciYasamAsistani
         public string Baslik { get; set; } = "";
         public DateOnly Tarih { get; set; }
         public bool TamamlandiMi { get; set; }
+        // Takvimde tarih zaten listenin başlığında yer alır.
+        public string GunlukOzet => $"{(TamamlandiMi ? "Tamamlandı" : "Bekliyor")} — {Baslik}";
         public string Ozet => $"{Tarih.ToString("dd MMMM dddd", CultureInfo.GetCultureInfo("tr-TR"))} — {Baslik} — {(TamamlandiMi ? "Tamamlandı" : "Bekliyor")}";
     }
 }
