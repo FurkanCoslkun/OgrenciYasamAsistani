@@ -13,7 +13,8 @@ namespace OgrenciYasamAsistani
         {
             InitializeComponent();
             lstBugunkuGorevler.DisplayMember = nameof(HaftalikGorevSatiri.Ozet);
-            GorevDurumDugmesi.Bagla(lstBugunkuGorevler, btnGorevDurumu, lblGorevOzeti, BugunkuGorevleriYukleAsync);
+            GorevDugmeleri.Bagla(lstBugunkuGorevler, btnGorevDurumu, btnDuzenle,
+                lblGorevOzeti, BugunkuGorevleriYukleAsync);
             VisibleChanged += async (_, _) =>
             {
                 // Sayfaya her dönüşte takvimdeki son değişiklikleri alır.

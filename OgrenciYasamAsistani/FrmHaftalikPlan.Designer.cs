@@ -9,6 +9,7 @@ namespace OgrenciYasamAsistani
         private Label lblDurum;
         private DevExpress.XtraEditors.SimpleButton btnYenile;
         private DevExpress.XtraEditors.SimpleButton btnGorevDurumu;
+        private DevExpress.XtraEditors.SimpleButton btnDuzenle;
 
         private void InitializeComponent()
         {
@@ -19,6 +20,7 @@ namespace OgrenciYasamAsistani
             lblDurum = new Label();
             btnYenile = new DevExpress.XtraEditors.SimpleButton();
             btnGorevDurumu = new DevExpress.XtraEditors.SimpleButton();
+            btnDuzenle = new DevExpress.XtraEditors.SimpleButton();
             ((System.ComponentModel.ISupportInitialize)lstHaftalikGorevler).BeginInit();
             SuspendLayout();
             //
@@ -62,7 +64,7 @@ namespace OgrenciYasamAsistani
             lstHaftalikGorevler.HorizontalScrollbar = true;
             lblDurum.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblDurum.Location = new Point(12, 454);
-            lblDurum.Size = new Size(532, 36);
+            lblDurum.Size = new Size(412, 36);
             lblDurum.Name = "lblDurum";
             lblDurum.TextAlign = ContentAlignment.MiddleLeft;
             btnYenile.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -70,14 +72,21 @@ namespace OgrenciYasamAsistani
             btnYenile.Size = new Size(112, 28);
             btnYenile.Name = "btnYenile";
             btnYenile.Text = "Yenile";
-            btnYenile.TabIndex = 4;
+            btnYenile.TabIndex = 5;
             btnGorevDurumu.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             btnGorevDurumu.Enabled = false;
-            btnGorevDurumu.Location = new Point(556, 458);
+            btnGorevDurumu.Location = new Point(436, 458);
             btnGorevDurumu.Name = "btnGorevDurumu";
             btnGorevDurumu.Size = new Size(112, 28);
             btnGorevDurumu.TabIndex = 3;
             btnGorevDurumu.Text = "Tamamla";
+            btnDuzenle.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnDuzenle.Enabled = false;
+            btnDuzenle.Location = new Point(556, 458);
+            btnDuzenle.Name = "btnDuzenle";
+            btnDuzenle.Size = new Size(112, 28);
+            btnDuzenle.TabIndex = 4;
+            btnDuzenle.Text = "Düzenle";
             //
             // FrmHaftalikPlan
             //
@@ -91,6 +100,7 @@ namespace OgrenciYasamAsistani
             Controls.Add(lblDurum);
             Controls.Add(btnYenile);
             Controls.Add(btnGorevDurumu);
+            Controls.Add(btnDuzenle);
             MinimumSize = new Size(520, 320);
             Name = "FrmHaftalikPlan";
             StartPosition = FormStartPosition.CenterParent;

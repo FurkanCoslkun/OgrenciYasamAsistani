@@ -81,6 +81,25 @@ namespace OgrenciYasamAsistani.Api.Controllers
             return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
         }
 
+        [HttpPut("{gorevId:int}/baslik")]
+        public async Task<IActionResult> GorevBasligiGuncelle(
+            int gorevId,
+            GorevBaslikIstegi istek,
+            CancellationToken iptal)
+        {
+            // Başlık tüm günlerde ortak olduğu için görevi GorevId ile buluruz.
+            var gorev = await _context.Gorevler
+                .FirstOrDefaultAsync(g => g.GorevId == gorevId, iptal);
+
+            if (gorev is null)
+                return NotFound("Görev bulunamadı.");
+
+            gorev.Baslik = istek.Baslik.Trim(); // Baştaki ve sondaki boşlukları temizler.
+            await _context.SaveChangesAsync(iptal); // Sadece görevin başlığını günceller.
+
+            return NoContent(); // 204: Güncelleme başarılı.
+        }
+
         [HttpPut("tarihler/{gorevTarihiId:int}/durum")]
         public async Task<IActionResult> GorevDurumuGuncelle(
             int gorevTarihiId,

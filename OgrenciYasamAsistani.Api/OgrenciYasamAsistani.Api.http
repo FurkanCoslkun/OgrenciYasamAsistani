@@ -1,4 +1,5 @@
 @OgrenciYasamAsistani.Api_HostAddress = http://localhost:5246
+@gorevId = 1
 @gorevTarihiId = 1
 
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
@@ -25,6 +26,15 @@ Content-Type: application/json
 # Haftayı listele. Yukarıdaki gorevTarihiId için istediğin günün kimliğini kullan.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/haftalik?pazartesi=2026-12-14
 Accept: application/json
+
+###
+# Haftalık listeden görevin gorevId değerini seç. Başlık tüm günlerde değişir.
+PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/{{gorevId}}/baslik
+Content-Type: application/json
+
+{
+  "baslik": "Veri Yapıları ağaçlar konusunu çalış"
+}
 
 ###
 # Seçilen günün görevini tamamla.
