@@ -92,8 +92,12 @@ namespace OgrenciYasamAsistani
         public string Baslik { get; set; } = "";
         public DateOnly Tarih { get; set; }
         public bool TamamlandiMi { get; set; }
+        public int? DersId { get; set; }
+        public string? DersAdi { get; set; }
+        private string DersVeBaslik => $"{DersAdi ?? "Kişisel"} — {Baslik}";
+        private string Durum => TamamlandiMi ? "Tamamlandı" : "Bekliyor";
         // Takvimde tarih zaten listenin başlığında yer alır.
-        public string GunlukOzet => $"{(TamamlandiMi ? "Tamamlandı" : "Bekliyor")} — {Baslik}";
-        public string Ozet => $"{Tarih.ToString("dd MMMM dddd", CultureInfo.GetCultureInfo("tr-TR"))} — {Baslik} — {(TamamlandiMi ? "Tamamlandı" : "Bekliyor")}";
+        public string GunlukOzet => $"{Durum} — {DersVeBaslik}";
+        public string Ozet => $"{Tarih.ToString("dd MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"))} — {DersVeBaslik} — {Durum}";
     }
 }

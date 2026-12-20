@@ -11,6 +11,7 @@ namespace OgrenciYasamAsistani
     {
         private CancellationTokenSource? yukleme;
         private CancellationTokenSource? ozetYukleme;
+        private CancellationTokenSource? dersYukleme;
         private (DateTime Baslangic, DateTime Bitis)? ozetAraligi;
         private Dictionary<DateOnly, TakvimGunOzeti> gunOzetleri = new();
         private static readonly Color BekleyenRengi = Color.FromArgb(198, 79, 0);
@@ -29,13 +30,13 @@ namespace OgrenciYasamAsistani
             takvim.PaintEx += async (_, _) => await TakvimOzetiniYukleAsync();
             takvim.SelectionChanged += async (_, _) => await SecilenGunGorevleriniYukleAsync();
             takvim.DateTimeChanged += async (_, _) => await SecilenGunGorevleriniYukleAsync();
-            btnYenile.Click += async (_, _) => await TakvimiYenileAsync();
+            btnYenile.Click += async (_, _) => await Task.WhenAll(TakvimiYenileAsync(), DersleriYukleAsync());
             btnGorevEkle.Click += GorevEkle_Click;
             VisibleChanged += async (_, _) =>
             {
                 // Diğer ekranlarda değiştirilen görevleri takvime dönünce tekrar okur.
                 if (Visible)
-                    await TakvimiYenileAsync();
+                    await Task.WhenAll(TakvimiYenileAsync(), DersleriYukleAsync());
                 else
                     YuklemeleriDurdur();
             };
@@ -46,6 +47,43 @@ namespace OgrenciYasamAsistani
         {
             yukleme?.Cancel();
             ozetYukleme?.Cancel();
+            dersYukleme?.Cancel();
+        }
+
+        private async Task DersleriYukleAsync()
+        {
+            dersYukleme?.Cancel();
+            using var istek = new CancellationTokenSource();
+            dersYukleme = istek;
+            cmbDers.Enabled = false;
+            lblDers.Text = "Dersler yükleniyor…";
+            try
+            {
+                var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<DersListesiSatiri>>(
+                    "api/dersler", istek.Token);
+                if (IsDisposed || istek.IsCancellationRequested) return;
+                if (dersler is null) throw new JsonException("Ders listesi alınamadı.");
+
+                // 0 yalnızca seçim kutusundaki Kişisel seçeneğidir. API'ye null gönderilir.
+                int secim = cmbDers.EditValue is int id ? id : 0;
+                dersler.Insert(0, new DersListesiSatiri { DersId = 0, DersAdi = "Kişisel" });
+                cmbDers.Properties.DataSource = dersler;
+                cmbDers.EditValue = dersler.Any(d => d.DersId == secim) ? secim : 0;
+                lblDers.Text = "Ders (isteğe bağlı)";
+            }
+            catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
+            {
+                if (!IsDisposed && !istek.IsCancellationRequested)
+                    lblDers.Text = "Dersler yüklenemedi. Yenile'ye bas.";
+            }
+            finally
+            {
+                if (dersYukleme == istek)
+                {
+                    dersYukleme = null;
+                    if (!IsDisposed) cmbDers.Enabled = true;
+                }
+            }
         }
 
         private Task TakvimiYenileAsync()
@@ -201,13 +239,14 @@ namespace OgrenciYasamAsistani
             }
 
             // İstek bitene kadar seçimi ve ikinci bir tıklamayı engeller.
+            int? dersId = cmbDers.EditValue is int id && id > 0 ? id : null;
             pnlGorev.Enabled = false;
             takvim.Enabled = false;
             lblSecimBilgisi.Text = "Görev kaydediliyor…";
             try
             {
                 using var yanit = await ApiBaglantisi.Istemci.PostAsJsonAsync(
-                    "api/gorevler", new { baslik, tarihler });
+                    "api/gorevler", new { baslik, tarihler, dersId });
                 if (IsDisposed) return;
 
                 if (!yanit.IsSuccessStatusCode)
@@ -217,6 +256,7 @@ namespace OgrenciYasamAsistani
                 }
 
                 txtGorevBasligi.Text = string.Empty;
+                cmbDers.EditValue = 0;
                 lblSecimBilgisi.Text = $"Görev {tarihler.Count} gün için kaydedildi.";
             }
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException)

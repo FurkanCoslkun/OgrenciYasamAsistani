@@ -17,6 +17,25 @@ namespace OgrenciYasamAsistani.Api.Controllers
             _context = context;
         }
 
+        // Günlük, haftalık ve filtreli listeler aynı sorguyu kullanır.
+        // ToListAsync çağrılana kadar sorgu çalışmaz, tarih filtreleri SQL'e eklenir.
+        private IQueryable<GorevListeSatiri> GorevSatirlari()
+        {
+            return from tarih in _context.GorevTarihleri.AsNoTracking()
+                   join gorev in _context.Gorevler on tarih.GorevId equals gorev.GorevId
+                   select new GorevListeSatiri
+                   {
+                       GorevTarihiId = tarih.GorevTarihiId,
+                       GorevId = gorev.GorevId,
+                       Baslik = gorev.Baslik,
+                       Tarih = tarih.Tarih,
+                       TamamlandiMi = tarih.TamamlandiMi,
+                       DersId = gorev.DersId,
+                       // Ders ilişkisi isteğe bağlı olduğu için EF Core LEFT JOIN kullanır.
+                       DersAdi = gorev.Ders == null ? null : gorev.Ders.DersAdi
+                   };
+        }
+
         [HttpGet("gunluk")]
         public async Task<IActionResult> GunlukGorevler(
             [FromQuery] DateOnly? tarih,
@@ -26,24 +45,42 @@ namespace OgrenciYasamAsistani.Api.Controllers
             if (tarih is null)
                 return BadRequest("Geçerli bir tarih gönder.");
 
-            var kayitlar = await (
-                from gt in _context.GorevTarihleri.AsNoTracking()
-                // Her tarih kaydını görevin başlığıyla eşleştirir.
-                join g in _context.Gorevler.AsNoTracking()
-                    on gt.GorevId equals g.GorevId
-                where gt.Tarih == tarih.Value // Sadece istenen günü getirir.
-                orderby gt.TamamlandiMi, g.GorevId // Bekleyen görevler önce gelir.
-                select new
-                {
-                    gt.GorevTarihiId,
-                    g.GorevId,
-                    g.Baslik,
-                    gt.Tarih,
-                    gt.TamamlandiMi
-                }
-            ).ToListAsync(iptal);
+            var kayitlar = await GorevSatirlari()
+                .Where(g => g.Tarih == tarih.Value)
+                .OrderBy(g => g.TamamlandiMi) // Bekleyen görevler önce gelir.
+                .ThenBy(g => g.GorevId)
+                .ToListAsync(iptal);
 
             return Ok(kayitlar); // O gün görev yoksa boş liste döner.
+        }
+
+        [HttpGet("liste")]
+        public async Task<IActionResult> Gorevlerim([FromQuery] string filtre, CancellationToken iptal)
+        {
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+            var sorgu = GorevSatirlari();
+
+            switch (filtre)
+            {
+                case "gecikenler":
+                    sorgu = sorgu.Where(g => g.Tarih < bugun && !g.TamamlandiMi);
+                    break;
+                case "bugun":
+                    // Bugün tamamlanan görevler de görünür, böylece işlem geri alınabilir.
+                    sorgu = sorgu.Where(g => g.Tarih == bugun);
+                    break;
+                case "yaklasanlar":
+                    var sonGun = bugun.AddDays(7);
+                    sorgu = sorgu.Where(g => g.Tarih > bugun && g.Tarih <= sonGun && !g.TamamlandiMi);
+                    break;
+                default:
+                    return BadRequest("Geçerli filtreler: gecikenler, bugun, yaklasanlar.");
+            }
+
+            return Ok(await sorgu.OrderBy(g => g.Tarih)
+                .ThenBy(g => g.TamamlandiMi)
+                .ThenBy(g => g.GorevId)
+                .ToListAsync(iptal));
         }
 
         [HttpGet("takvim-ozeti")]
@@ -77,8 +114,8 @@ namespace OgrenciYasamAsistani.Api.Controllers
 
         [HttpGet("haftalik")]
         public async Task<IActionResult> HaftalikGorevler(
-    [FromQuery] DateOnly? pazartesi,
-    CancellationToken iptal)
+            [FromQuery] DateOnly? pazartesi,
+            CancellationToken iptal)
         {
             // Haftanın başlangıcı için geçerli bir pazartesi bekler.
             if (pazartesi is null ||
@@ -91,22 +128,11 @@ namespace OgrenciYasamAsistani.Api.Controllers
             var baslangic = pazartesi.Value;
             var bitis = baslangic.AddDays(7);
 
-            // SQL'de denediğimiz JOIN ve tarih filtresinin C# karşılığı.
-            var kayitlar = await (
-                from tarih in _context.GorevTarihleri.AsNoTracking()
-                join gorev in _context.Gorevler.AsNoTracking()
-                    on tarih.GorevId equals gorev.GorevId
-                where tarih.Tarih >= baslangic && tarih.Tarih < bitis
-                orderby tarih.Tarih, gorev.GorevId
-                select new
-                {
-                    tarih.GorevTarihiId,
-                    gorev.GorevId,
-                    gorev.Baslik,
-                    tarih.Tarih,
-                    tarih.TamamlandiMi
-                }
-            ).ToListAsync(iptal);
+            var kayitlar = await GorevSatirlari()
+                .Where(g => g.Tarih >= baslangic && g.Tarih < bitis)
+                .OrderBy(g => g.Tarih)
+                .ThenBy(g => g.GorevId)
+                .ToListAsync(iptal);
 
             return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
         }

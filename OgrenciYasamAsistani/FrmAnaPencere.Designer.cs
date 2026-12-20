@@ -9,6 +9,7 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnDersler;
         private DevExpress.XtraEditors.SimpleButton btnTakvim;
         private DevExpress.XtraEditors.SimpleButton btnHaftalikPlan;
+        private DevExpress.XtraEditors.SimpleButton btnGorevlerim;
 
         private void InitializeComponent()
         {
@@ -19,6 +20,7 @@ namespace OgrenciYasamAsistani
             btnDersler = new DevExpress.XtraEditors.SimpleButton();
             btnTakvim = new DevExpress.XtraEditors.SimpleButton();
             btnHaftalikPlan = new DevExpress.XtraEditors.SimpleButton();
+            btnGorevlerim = new DevExpress.XtraEditors.SimpleButton();
             pnlMenu.SuspendLayout();
             SuspendLayout();
             // Sol menü her sayfada görünür kalır.
@@ -46,10 +48,16 @@ namespace OgrenciYasamAsistani
             btnHaftalikPlan.Size = new Size(156, 38);
             btnHaftalikPlan.Text = "Haftalık Plan";
             btnHaftalikPlan.TabIndex = 3;
+            btnGorevlerim.Location = new Point(12, 212);
+            btnGorevlerim.Name = "btnGorevlerim";
+            btnGorevlerim.Size = new Size(156, 38);
+            btnGorevlerim.Text = "Görevlerim";
+            btnGorevlerim.TabIndex = 4;
             pnlMenu.Controls.Add(btnAnaSayfa);
             pnlMenu.Controls.Add(btnDersler);
             pnlMenu.Controls.Add(btnTakvim);
             pnlMenu.Controls.Add(btnHaftalikPlan);
+            pnlMenu.Controls.Add(btnGorevlerim);
             // Başlık ve içerik, menünün sağında kalan alanı kullanır.
             lblBaslik.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
             lblBaslik.Dock = DockStyle.Top;

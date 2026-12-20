@@ -25,6 +25,16 @@ Content-Type: application/json
 }
 
 ###
+# Görevlerim filtreleri. Ders bağlantısı olmayan satırlarda dersAdi null gelir.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=gecikenler
+
+###
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=bugun
+
+###
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=yaklasanlar
+
+###
 # Haftayı listele. Yukarıdaki gorevTarihiId için istediğin günün kimliğini kullan.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/haftalik?pazartesi=2026-12-14
 Accept: application/json

@@ -5,6 +5,8 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.PanelControl pnlGorev;
         private DevExpress.XtraEditors.LabelControl lblGorevBasligi;
         private DevExpress.XtraEditors.TextEdit txtGorevBasligi;
+        private DevExpress.XtraEditors.LabelControl lblDers;
+        private DevExpress.XtraEditors.LookUpEdit cmbDers;
         private DevExpress.XtraEditors.SimpleButton btnGorevEkle;
         private TableLayoutPanel pnlTakvim;
         private DevExpress.XtraEditors.Controls.CalendarControl takvim;
@@ -24,6 +26,8 @@ namespace OgrenciYasamAsistani
             pnlGorev = new DevExpress.XtraEditors.PanelControl();
             lblGorevBasligi = new DevExpress.XtraEditors.LabelControl();
             txtGorevBasligi = new DevExpress.XtraEditors.TextEdit();
+            lblDers = new DevExpress.XtraEditors.LabelControl();
+            cmbDers = new DevExpress.XtraEditors.LookUpEdit();
             btnGorevEkle = new DevExpress.XtraEditors.SimpleButton();
             pnlTakvim = new TableLayoutPanel();
             takvim = new DevExpress.XtraEditors.Controls.CalendarControl();
@@ -42,6 +46,7 @@ namespace OgrenciYasamAsistani
             pnlGorevIslemleri.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)lstSecilenGunGorevleri).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtGorevBasligi.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)cmbDers.Properties).BeginInit();
             SuspendLayout();
             //
             // pnlGorev
@@ -65,8 +70,29 @@ namespace OgrenciYasamAsistani
             txtGorevBasligi.Location = new Point(0, 31);
             txtGorevBasligi.Name = "txtGorevBasligi";
             txtGorevBasligi.Properties.MaxLength = 150;
-            txtGorevBasligi.Size = new Size(680, 20);
+            txtGorevBasligi.Size = new Size(440, 20);
             txtGorevBasligi.TabIndex = 0;
+            //
+            // Ders seçimi
+            //
+            lblDers.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblDers.Location = new Point(452, 7);
+            lblDers.Name = "lblDers";
+            lblDers.Text = "Ders (isteğe bağlı)";
+            cmbDers.AccessibleName = "Görevin dersi";
+            cmbDers.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            cmbDers.Location = new Point(452, 31);
+            cmbDers.Name = "cmbDers";
+            cmbDers.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            cmbDers.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("DersAdi", "Ders"));
+            cmbDers.Properties.DisplayMember = "DersAdi";
+            cmbDers.Properties.ValueMember = "DersId";
+            cmbDers.Properties.NullText = "Kişisel";
+            cmbDers.Properties.ShowHeader = false;
+            cmbDers.Properties.ShowFooter = false;
+            cmbDers.Size = new Size(228, 20);
+            cmbDers.TabIndex = 1;
             //
             // btnGorevEkle
             //
@@ -74,10 +100,12 @@ namespace OgrenciYasamAsistani
             btnGorevEkle.Location = new Point(688, 28);
             btnGorevEkle.Name = "btnGorevEkle";
             btnGorevEkle.Size = new Size(108, 26);
-            btnGorevEkle.TabIndex = 1;
+            btnGorevEkle.TabIndex = 2;
             btnGorevEkle.Text = "Görev Ekle";
             pnlGorev.Controls.Add(lblGorevBasligi);
             pnlGorev.Controls.Add(txtGorevBasligi);
+            pnlGorev.Controls.Add(lblDers);
+            pnlGorev.Controls.Add(cmbDers);
             pnlGorev.Controls.Add(btnGorevEkle);
             //
             // pnlTakvim
@@ -207,6 +235,7 @@ namespace OgrenciYasamAsistani
             StartPosition = FormStartPosition.CenterParent;
             Text = "Görev Takvimi";
             ((System.ComponentModel.ISupportInitialize)txtGorevBasligi.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)cmbDers.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)lstSecilenGunGorevleri).EndInit();
             pnlGorevIslemleri.ResumeLayout(false);
             pnlTakvim.ResumeLayout(false);
