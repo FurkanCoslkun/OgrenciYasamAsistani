@@ -20,6 +20,9 @@ namespace OgrenciYasamAsistani
         {
             InitializeComponent();
             lstSecilenGunGorevleri.DisplayMember = nameof(HaftalikGorevSatiri.GunlukOzet);
+            // İşlemler sağdaki seçili satıra uygulanır. Ardından hem liste hem gün renkleri yenilenir.
+            GorevDugmeleri.Bagla(lstSecilenGunGorevleri, btnGorevDurumu, btnDuzenle, btnSil,
+                lblGorevDurumu, TakvimiYenileAsync);
             takvim.SetSelection(DateTime.Today);
             takvim.CustomDrawDayNumberCell += GunuRenklendir;
             // Ay okları ve pencere boyutu değişiklikleri de görünen tarih aralığını değiştirebilir.

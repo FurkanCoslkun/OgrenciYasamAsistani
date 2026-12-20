@@ -13,6 +13,10 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnYenile;
         private DevExpress.XtraEditors.ListBoxControl lstSecilenGunGorevleri;
         private DevExpress.XtraEditors.LabelControl lblGorevDurumu;
+        private FlowLayoutPanel pnlGorevIslemleri;
+        private DevExpress.XtraEditors.SimpleButton btnGorevDurumu;
+        private DevExpress.XtraEditors.SimpleButton btnDuzenle;
+        private DevExpress.XtraEditors.SimpleButton btnSil;
         private Label lblSecimBilgisi;
 
         private void InitializeComponent()
@@ -28,9 +32,14 @@ namespace OgrenciYasamAsistani
             btnYenile = new DevExpress.XtraEditors.SimpleButton();
             lstSecilenGunGorevleri = new DevExpress.XtraEditors.ListBoxControl();
             lblGorevDurumu = new DevExpress.XtraEditors.LabelControl();
+            pnlGorevIslemleri = new FlowLayoutPanel();
+            btnGorevDurumu = new DevExpress.XtraEditors.SimpleButton();
+            btnDuzenle = new DevExpress.XtraEditors.SimpleButton();
+            btnSil = new DevExpress.XtraEditors.SimpleButton();
             lblSecimBilgisi = new Label();
             pnlGorev.SuspendLayout();
             pnlTakvim.SuspendLayout();
+            pnlGorevIslemleri.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)lstSecilenGunGorevleri).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtGorevBasligi.Properties).BeginInit();
             SuspendLayout();
@@ -77,9 +86,10 @@ namespace OgrenciYasamAsistani
             pnlTakvim.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 47F));
             pnlTakvim.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 53F));
             pnlTakvim.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
-            pnlTakvim.RowCount = 3;
+            pnlTakvim.RowCount = 4;
             pnlTakvim.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             pnlTakvim.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            pnlTakvim.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             pnlTakvim.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             pnlTakvim.Dock = DockStyle.Fill;
             pnlTakvim.Name = "pnlTakvim";
@@ -93,6 +103,9 @@ namespace OgrenciYasamAsistani
             pnlTakvim.SetColumnSpan(lstSecilenGunGorevleri, 2);
             pnlTakvim.Controls.Add(lblGorevDurumu, 1, 2);
             pnlTakvim.SetColumnSpan(lblGorevDurumu, 2);
+            pnlTakvim.Controls.Add(lblSecimBilgisi, 0, 3);
+            pnlTakvim.Controls.Add(pnlGorevIslemleri, 1, 3);
+            pnlTakvim.SetColumnSpan(pnlGorevIslemleri, 2);
             //
             // takvim
             //
@@ -141,10 +154,42 @@ namespace OgrenciYasamAsistani
             lblGorevDurumu.Name = "lblGorevDurumu";
             lblGorevDurumu.Text = "Görevler yükleniyor…";
             //
+            // Seçili görev için işlemler
+            //
+            pnlGorevIslemleri.Dock = DockStyle.Fill;
+            pnlGorevIslemleri.FlowDirection = FlowDirection.RightToLeft;
+            pnlGorevIslemleri.WrapContents = false;
+            pnlGorevIslemleri.Margin = new Padding(0);
+            pnlGorevIslemleri.Name = "pnlGorevIslemleri";
+            pnlGorevIslemleri.TabIndex = 3;
+            btnGorevDurumu.Enabled = false;
+            btnGorevDurumu.Margin = new Padding(8, 4, 0, 4);
+            btnGorevDurumu.Name = "btnGorevDurumu";
+            btnGorevDurumu.Size = new Size(96, 28);
+            btnGorevDurumu.TabIndex = 0;
+            btnGorevDurumu.Text = "Tamamla";
+            btnDuzenle.Enabled = false;
+            btnDuzenle.Margin = new Padding(8, 4, 0, 4);
+            btnDuzenle.Name = "btnDuzenle";
+            btnDuzenle.Size = new Size(96, 28);
+            btnDuzenle.TabIndex = 1;
+            btnDuzenle.Text = "Düzenle";
+            btnSil.Appearance.ForeColor = Color.Firebrick;
+            btnSil.Appearance.Options.UseForeColor = true;
+            btnSil.Enabled = false;
+            btnSil.Margin = new Padding(8, 4, 0, 4);
+            btnSil.Name = "btnSil";
+            btnSil.Size = new Size(72, 28);
+            btnSil.TabIndex = 2;
+            btnSil.Text = "Sil";
+            pnlGorevIslemleri.Controls.Add(btnSil);
+            pnlGorevIslemleri.Controls.Add(btnDuzenle);
+            pnlGorevIslemleri.Controls.Add(btnGorevDurumu);
+            //
             // lblSecimBilgisi
             //
-            lblSecimBilgisi.Dock = DockStyle.Bottom;
-            lblSecimBilgisi.Height = 36;
+            lblSecimBilgisi.Dock = DockStyle.Fill;
+            lblSecimBilgisi.Margin = new Padding(0, 0, 12, 0);
             lblSecimBilgisi.Name = "lblSecimBilgisi";
             lblSecimBilgisi.Text = "Ayrı günleri birlikte seçmek için Ctrl tuşuyla tıkla.";
             lblSecimBilgisi.TextAlign = ContentAlignment.MiddleLeft;
@@ -156,7 +201,6 @@ namespace OgrenciYasamAsistani
             ClientSize = new Size(820, 500);
             Controls.Add(pnlTakvim);
             Controls.Add(pnlGorev);
-            Controls.Add(lblSecimBilgisi);
             MinimumSize = new Size(680, 400);
             Name = "FrmTakvim";
             Padding = new Padding(12);
@@ -164,6 +208,7 @@ namespace OgrenciYasamAsistani
             Text = "Görev Takvimi";
             ((System.ComponentModel.ISupportInitialize)txtGorevBasligi.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)lstSecilenGunGorevleri).EndInit();
+            pnlGorevIslemleri.ResumeLayout(false);
             pnlTakvim.ResumeLayout(false);
             pnlGorev.ResumeLayout(false);
             pnlGorev.PerformLayout();

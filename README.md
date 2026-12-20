@@ -11,7 +11,7 @@
    Sağdaki listede başlıkta yazan günün görevlerini ve tamamlanma durumlarını görebilirsin. **Yenile** ile listeyi tekrar yükleyebilirsin.
    Takvimde turuncu günlerde bekleyen görev vardır. Yeşil günlerde tüm görevler tamamlanmıştır. Seçili günler mavi görünür.
 5. Görev başlığını yaz ve **Görev Ekle** düğmesine bas. Kaydedilen gün sayısı takvimin altında görünür.
-6. **Ana Sayfa** veya **Haftalık Plan** ekranında bir görev seç. **Tamamla** yalnızca seçilen günün durumunu değiştirir. Aynı satırda **Geri Al** ile görevi yeniden bekleyen duruma getirebilirsin.
+6. **Takvim** ekranında sağdaki listeden ya da **Ana Sayfa** veya **Haftalık Plan** ekranından bir görev seç. **Tamamla** yalnızca seçilen satırdaki günün durumunu değiştirir. **Geri Al** ile o günü yeniden bekleyen duruma getirebilirsin.
 7. **Düzenle** ile seçtiğin görevin başlığını değiştir. Yeni başlık o görevin tüm tarihlerinde görünür. Her günün tamamlanma durumu korunur.
 8. **Sil** penceresinde **Sadece bu günü sil** ile seçtiğin tarihi kaldırabilirsin. **Tüm günlerden sil** seçeneği onayından sonra görevi bütün haftalardan kalıcı olarak kaldırır. Tek tarih kaldığında görevi silmek için bu ikinci seçeneği kullan.
 

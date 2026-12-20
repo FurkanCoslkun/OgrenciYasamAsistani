@@ -5,7 +5,7 @@ using System.Net.Http.Json;
 
 namespace OgrenciYasamAsistani
 {
-    // Ana Sayfa ve Haftalık Plan aynı görev işlemlerini kullanır.
+    // Ana Sayfa, Haftalık Plan ve Takvim aynı görev işlemlerini kullanır.
     internal static class GorevDugmeleri
     {
         private static event Func<int, Task>? GorevDegisti;
