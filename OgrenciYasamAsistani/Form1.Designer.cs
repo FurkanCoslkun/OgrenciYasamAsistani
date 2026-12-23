@@ -1,97 +1,167 @@
-namespace OgrenciYasamAsistani
+using DevExpress.XtraEditors;
+
+namespace OgrenciYasamAsistani;
+
+partial class Form1
 {
-    partial class Form1
+    private LabelControl lblDersAdi;
+    private TextEdit txtDersAdi;
+    private LabelControl lblDonem;
+    private LookUpEdit cmbDonem;
+    private LabelControl lblLimit;
+    private TextEdit txtLimit;
+    private SimpleButton btnDersEkle;
+    private SimpleButton btnVazgec;
+    private LabelControl lblFiltre;
+    private LookUpEdit cmbFiltre;
+    private SimpleButton btnYenile;
+    private ListBoxControl lstDersler;
+    private Label lblDurum;
+    private SimpleButton btnDuzenle;
+    private SimpleButton btnSil;
+
+    private void InitializeComponent()
     {
-        /// <summary>
-        ///  Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        ///  Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        ///  Required method for Designer support - do not modify
-        ///  the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            lblDersAdi = new DevExpress.XtraEditors.LabelControl();
-            txtDersAdi = new DevExpress.XtraEditors.TextEdit();
-            btnDersEkle = new DevExpress.XtraEditors.SimpleButton();
-            lstDersler = new DevExpress.XtraEditors.ListBoxControl();
-            ((System.ComponentModel.ISupportInitialize)txtDersAdi.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)lstDersler).BeginInit();
-            SuspendLayout();
-            //
-            // lblDersAdi
-            //
-            lblDersAdi.Location = new Point(12, 12);
-            lblDersAdi.Name = "lblDersAdi";
-            lblDersAdi.Text = "Ders adı";
-            //
-            // txtDersAdi
-            //
-            txtDersAdi.AccessibleName = "Ders adı";
-            txtDersAdi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtDersAdi.Location = new Point(12, 34);
-            txtDersAdi.Name = "txtDersAdi";
-            txtDersAdi.Size = new Size(689, 20);
-            txtDersAdi.TabIndex = 0;
-            //
-            // btnDersEkle
-            //
-            btnDersEkle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnDersEkle.Location = new Point(709, 32);
-            btnDersEkle.Name = "btnDersEkle";
-            btnDersEkle.Size = new Size(108, 25);
-            btnDersEkle.TabIndex = 1;
-            btnDersEkle.Text = "Ders Ekle";
-            // 
-            // lstDersler
-            // 
-            lstDersler.AccessibleName = "Ders listesi";
-            lstDersler.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            lstDersler.Location = new Point(12, 70);
-            lstDersler.Name = "lstDersler";
-            lstDersler.Size = new Size(805, 368);
-            lstDersler.TabIndex = 2;
-            // 
-            // Form1
-            // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(829, 450);
-            Controls.Add(lblDersAdi);
-            Controls.Add(txtDersAdi);
-            Controls.Add(btnDersEkle);
-            Controls.Add(lstDersler);
-            MinimumSize = new Size(340, 220);
-            Name = "Form1";
-            Text = "Dersler";
-            ((System.ComponentModel.ISupportInitialize)txtDersAdi.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)lstDersler).EndInit();
-            ResumeLayout(false);
-            PerformLayout();
-        }
-
-        #endregion
-
-        private DevExpress.XtraEditors.LabelControl lblDersAdi;
-        private DevExpress.XtraEditors.TextEdit txtDersAdi;
-        private DevExpress.XtraEditors.SimpleButton btnDersEkle;
-        private DevExpress.XtraEditors.ListBoxControl lstDersler;
+        lblDersAdi = new LabelControl();
+        txtDersAdi = new TextEdit();
+        lblDonem = new LabelControl();
+        cmbDonem = new LookUpEdit();
+        lblLimit = new LabelControl();
+        txtLimit = new TextEdit();
+        btnDersEkle = new SimpleButton();
+        btnVazgec = new SimpleButton();
+        lblFiltre = new LabelControl();
+        cmbFiltre = new LookUpEdit();
+        btnYenile = new SimpleButton();
+        lstDersler = new ListBoxControl();
+        lblDurum = new Label();
+        btnDuzenle = new SimpleButton();
+        btnSil = new SimpleButton();
+        SuspendLayout();
+        lblDersAdi.Location = new Point(16, 12);
+        lblDersAdi.Name = "lblDersAdi";
+        lblDersAdi.TabIndex = 0;
+        lblDersAdi.Text = "Ders adı";
+        txtDersAdi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtDersAdi.Location = new Point(16, 34);
+        txtDersAdi.Name = "txtDersAdi";
+        txtDersAdi.Size = new Size(266, 22);
+        txtDersAdi.TabIndex = 1;
+        txtDersAdi.Properties.MaxLength = 100;
+        txtDersAdi.AccessibleName = "Ders adı";
+        lblDonem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblDonem.Location = new Point(298, 12);
+        lblDonem.Name = "lblDonem";
+        lblDonem.TabIndex = 2;
+        lblDonem.Text = "Dönem";
+        cmbDonem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        cmbDonem.Location = new Point(298, 34);
+        cmbDonem.Name = "cmbDonem";
+        cmbDonem.Size = new Size(158, 22);
+        cmbDonem.TabIndex = 3;
+        cmbDonem.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("DonemAdi", "Dönem"));
+        cmbDonem.Properties.DisplayMember = "DonemAdi";
+        cmbDonem.Properties.ValueMember = "DonemId";
+        cmbDonem.Properties.ShowHeader = false;
+        cmbDonem.Properties.ShowFooter = false;
+        cmbDonem.Properties.NullText = "";
+        cmbDonem.AccessibleName = "Dersin dönemi";
+        lblLimit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblLimit.Location = new Point(472, 12);
+        lblLimit.Name = "lblLimit";
+        lblLimit.TabIndex = 4;
+        lblLimit.Text = "Devamsızlık Limiti (saat)";
+        txtLimit.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        txtLimit.Location = new Point(472, 34);
+        txtLimit.Name = "txtLimit";
+        txtLimit.Size = new Size(160, 22);
+        txtLimit.TabIndex = 5;
+        txtLimit.Properties.MaxLength = 10;
+        txtLimit.AccessibleName = lblLimit.Text;
+        btnDersEkle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnDersEkle.Location = new Point(648, 28);
+        btnDersEkle.Name = "btnDersEkle";
+        btnDersEkle.Size = new Size(136, 30);
+        btnDersEkle.TabIndex = 6;
+        btnDersEkle.Text = "Ders Ekle";
+        btnVazgec.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnVazgec.Location = new Point(648, 66);
+        btnVazgec.Name = "btnVazgec";
+        btnVazgec.Size = new Size(136, 28);
+        btnVazgec.TabIndex = 7;
+        btnVazgec.Text = "Vazgeç";
+        btnVazgec.Visible = false;
+        lblFiltre.Location = new Point(16, 80);
+        lblFiltre.Name = "lblFiltre";
+        lblFiltre.TabIndex = 8;
+        lblFiltre.Text = "Döneme göre listele";
+        cmbFiltre.Location = new Point(16, 102);
+        cmbFiltre.Name = "cmbFiltre";
+        cmbFiltre.Size = new Size(210, 22);
+        cmbFiltre.TabIndex = 9;
+        cmbFiltre.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("DonemAdi", "Dönem"));
+        cmbFiltre.Properties.DisplayMember = "DonemAdi";
+        cmbFiltre.Properties.ValueMember = "DonemId";
+        cmbFiltre.Properties.ShowHeader = false;
+        cmbFiltre.Properties.ShowFooter = false;
+        cmbFiltre.Properties.NullText = "";
+        cmbFiltre.AccessibleName = "Dönem filtresi";
+        btnYenile.Location = new Point(240, 98);
+        btnYenile.Name = "btnYenile";
+        btnYenile.Size = new Size(92, 28);
+        btnYenile.TabIndex = 10;
+        btnYenile.Text = "Yenile";
+        lstDersler.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lstDersler.Location = new Point(16, 140);
+        lstDersler.Name = "lstDersler";
+        lstDersler.Size = new Size(768, 302);
+        lstDersler.TabIndex = 11;
+        lstDersler.HorizontalScrollbar = true;
+        lstDersler.ItemHeight = 30;
+        lstDersler.AccessibleName = "Ders listesi";
+        lblDurum.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lblDurum.Location = new Point(16, 448);
+        lblDurum.Name = "lblDurum";
+        lblDurum.Size = new Size(548, 44);
+        lblDurum.TabIndex = 12;
+        lblDurum.TextAlign = ContentAlignment.MiddleLeft;
+        btnDuzenle.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnDuzenle.Location = new Point(576, 454);
+        btnDuzenle.Name = "btnDuzenle";
+        btnDuzenle.Size = new Size(112, 30);
+        btnDuzenle.TabIndex = 13;
+        btnDuzenle.Text = "Düzenle";
+        btnDuzenle.Enabled = false;
+        btnSil.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnSil.Location = new Point(696, 454);
+        btnSil.Name = "btnSil";
+        btnSil.Size = new Size(88, 30);
+        btnSil.TabIndex = 14;
+        btnSil.Text = "Sil";
+        btnSil.Appearance.ForeColor = Color.Firebrick;
+        btnSil.Appearance.Options.UseForeColor = true;
+        btnSil.Enabled = false;
+        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleMode = AutoScaleMode.Font;
+        ClientSize = new Size(800, 500);
+        Controls.Add(lblDersAdi);
+        Controls.Add(txtDersAdi);
+        Controls.Add(lblDonem);
+        Controls.Add(cmbDonem);
+        Controls.Add(lblLimit);
+        Controls.Add(txtLimit);
+        Controls.Add(btnDersEkle);
+        Controls.Add(btnVazgec);
+        Controls.Add(lblFiltre);
+        Controls.Add(cmbFiltre);
+        Controls.Add(btnYenile);
+        Controls.Add(lstDersler);
+        Controls.Add(lblDurum);
+        Controls.Add(btnDuzenle);
+        Controls.Add(btnSil);
+        Name = "Form1";
+        Text = "Dersler";
+        ResumeLayout(false);
+        PerformLayout();
     }
 }

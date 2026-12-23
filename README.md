@@ -2,6 +2,18 @@
 
 Öğrencinin derslerini, görevlerini, çalışma süresini ve bütçesini takip edeceği C# masaüstü uygulaması. Geliştirme küçük ve çalıştırılabilir adımlarla ilerler.
 
+## Yerel veritabanını güncelleme
+
+SQL Server bağlantısını API'nin yerel geliştirme ayarlarındaki `ConnectionStrings__DefaultConnection` ortam değişkeniyle veya `appsettings.Development.json` içindeki `ConnectionStrings` bölümünün `DefaultConnection` alanıyla tanımla. Bağlantı değerini depoya ekleme.
+
+API kapalıyken çözüm klasöründeki Developer PowerShell'de bekleyen migration'ları uygula.
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet tool restore
+dotnet tool run dotnet-ef database update --project .\OgrenciYasamAsistani.Api --startup-project .\OgrenciYasamAsistani.Api
+```
+
 ## Uygulamayı çalıştırma
 
 1. Visual Studio'da `OgrenciYasamAsistani.slnx` çözümünü aç.
@@ -14,6 +26,15 @@
 6. **Takvim**, **Ana Sayfa**, **Haftalık Plan** veya **Görevlerim** ekranından bir görev seç. **Tamamla** yalnızca seçilen satırdaki günün durumunu değiştirir. **Geri Al** ile o günü yeniden bekleyen duruma getirebilirsin.
 7. **Düzenle** ile seçtiğin görevin başlığını değiştir. Yeni başlık o görevin tüm tarihlerinde görünür. Her günün tamamlanma durumu korunur.
 8. **Sil** penceresinde **Sadece bu günü sil** ile seçtiğin tarihi kaldırabilirsin. **Tüm günlerden sil** seçeneği onayından sonra görevi bütün haftalardan kalıcı olarak kaldırır. Tek tarih kaldığında görevi silmek için bu ikinci seçeneği kullan.
+
+## Dönemler, dersler ve devamsızlık
+
+1. **Dönemler** ekranında bir dönem oluştur. Örneğin `2026-2027 Güz`.
+2. **Dersler** ekranından bir ders ekle veya mevcut bir dersi seçip **Düzenle** ile dönemini ve devamsızlık limitini belirle. Boş limit, henüz bir sınır belirlenmediği anlamına gelir. Sıfır girilirse hiç devamsızlık hakkı yoktur.
+3. **Devamsızlık** tablosunda bir ders seç. Alt bölümde tarihi ve kaçırdığın ders saati sayısını gir. **Kayıt Ekle** ile kaydet. Geçmişten bir satırı seçerek düzeltebilir veya silebilirsin.
+4. Örnek kontrol için 14 saat limitli derse 2 ve 3 saatlik iki kayıt ekle. Kullanılan 5, kalan 9 olmalı. İkinci kaydı silince kullanılan 2, kalan 12 olmalı.
+
+Kullanım %80'e ulaşınca durum **Kritik** olur. Limite ulaşınca **Limit doldu** görünür. Aşım varsa kalan hak sıfır gösterilir ve aşım miktarı ayrıca yazılır. Bağlı dersleri olan dönemler, görev veya devamsızlık kaydı bulunan dersler silinemez.
 
 ## Görevlerim
 
@@ -33,7 +54,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 3 (`Dersler`, `Gorevler`, `GorevTarihleri`) | En az 15 |
-| WinForms formu | 7 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme ve Görevlerim) | En az 15 |
+| Veri tablosu | 5 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`) | En az 15 |
+| WinForms formu | 9 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler ve Devamsızlık) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

@@ -17,25 +17,57 @@ namespace OgrenciYasamAsistani.Api.Controllers
         }
 
         [HttpGet] // Bu metot GET isteği geldiğinde çalışır.
-        public async Task<List<Ders>> GetDersler()
+        public async Task<IActionResult> GetDersler([FromQuery] int? donemId)
         {
-            return await _context.Dersler
-                .AsNoTracking() // Listeleme sırasında değişiklik takibi gerekmez.
-                .OrderBy(ders => ders.DersId) // Dersleri kimlik numarasına göre sıralarız.
-                .ToListAsync(); // Sorguyu çalıştırıp sonuçları liste olarak alırız.
+            var dersler = _context.Dersler.AsNoTracking();
+            if (donemId.HasValue)
+                dersler = dersler.Where(d => d.DonemId == donemId);
+
+            return Ok(await dersler.OrderBy(d => d.DersId).Select(d => new
+            {
+                d.DersId, d.DersAdi, d.DonemId, d.DevamsizlikLimiti,
+                DonemAdi = d.Donem == null ? null : d.Donem.DonemAdi
+            }).ToListAsync());
         }
 
         [HttpPost]
-        public async Task<ActionResult<Ders>> DersEkle(DersEklemeIstegi istek)
+        public Task<IActionResult> DersEkle(DersEklemeIstegi istek) => Kaydet(null, istek);
+
+        [HttpPut("{id:int}")]
+        public Task<IActionResult> DersDuzenle(int id, DersEklemeIstegi istek) => Kaydet(id, istek);
+
+        private async Task<IActionResult> Kaydet(int? id, DersEklemeIstegi istek)
         {
-            var ders = new Ders { DersAdi = istek.DersAdi.Trim() }; // Baştaki ve sondaki boşlukları temizler.
+            if (istek.DonemId.HasValue && !await _context.Donemler.AnyAsync(d => d.DonemId == istek.DonemId))
+                return BadRequest("Seçilen dönem bulunamadı.");
 
-            _context.Dersler.Add(ders);        // EF Core'a bu dersin ekleneceğini bildirir.
-            await _context.SaveChangesAsync(); // INSERT işlemini yapar. DersId burada belli olur.
+            string ad = istek.DersAdi.Trim();
+            if (await _context.Dersler.AnyAsync(d =>
+                d.DonemId == istek.DonemId && d.DersAdi == ad && d.DersId != id))
+                return Conflict("Aynı dönemde bu isimle bir ders zaten var.");
 
-            return StatusCode(201, ders);      // Oluşturulan kaydı kimliğiyle birlikte geri gönderir.
+            var ders = id.HasValue ? await _context.Dersler.FindAsync(id.Value) : new Ders { DersAdi = ad };
+            if (ders == null) return NotFound();
+            ders.DersAdi = ad;
+            ders.DonemId = istek.DonemId;
+            ders.DevamsizlikLimiti = istek.DevamsizlikLimiti;
+            if (id == null) _context.Dersler.Add(ders);
+            await _context.SaveChangesAsync();
+            return id == null ? StatusCode(201, ders) : NoContent();
         }
 
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DersSil(int id)
+        {
+            var ders = await _context.Dersler.FindAsync(id);
+            if (ders == null) return NotFound();
+            if (await _context.Gorevler.AnyAsync(g => g.DersId == id) ||
+                await _context.DevamsizlikKayitlari.AnyAsync(k => k.DersId == id))
+                return Conflict("Görevi veya devamsızlık kaydı olan ders silinemez.");
 
+            _context.Dersler.Remove(ders);
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
     }
 }

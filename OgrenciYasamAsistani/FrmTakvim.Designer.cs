@@ -85,8 +85,8 @@ namespace OgrenciYasamAsistani
             cmbDers.Name = "cmbDers";
             cmbDers.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
                 new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            cmbDers.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("DersAdi", "Ders"));
-            cmbDers.Properties.DisplayMember = "DersAdi";
+            cmbDers.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("DersVeDonem", "Ders"));
+            cmbDers.Properties.DisplayMember = "DersVeDonem";
             cmbDers.Properties.ValueMember = "DersId";
             cmbDers.Properties.NullText = "Kişisel";
             cmbDers.Properties.ShowHeader = false;

@@ -7,6 +7,11 @@ namespace OgrenciYasamAsistani.Api.Models
         public int DersId { get; set; }
 
         [MaxLength(100)]
-        public required string DersAdi { get; set; } //required ile null olmasını engelledik. adını vermek gerekiyor.
+        public required string DersAdi { get; set; }
+
+        // Daha önce eklenen derslere de sonradan dönem ve limit atanabilir.
+        public int? DonemId { get; set; }
+        public Donem? Donem { get; set; }
+        public int? DevamsizlikLimiti { get; set; }
     }
 }

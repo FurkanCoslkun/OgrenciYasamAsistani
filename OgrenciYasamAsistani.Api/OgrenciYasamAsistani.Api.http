@@ -3,6 +3,39 @@
 @gorevTarihiId = 1
 @silinecekGorevTarihiId = 0
 @silinecekGorevId = 0
+@dersId = 1
+
+### Dönemler
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler
+
+### Dönem ekle
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler
+Content-Type: application/json
+
+{
+  "donemAdi": "2026-2027 Güz"
+}
+
+### Dersler ve limitleri
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersler
+
+### Devamsızlık özetleri
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik/ozet
+
+### Geçmişi görmek istediğin dersin kimliğini yukarıdaki dersId alanına yaz.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik?dersId={{dersId}}
+
+### Devamsızlık ekle
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik
+Content-Type: application/json
+
+{
+  "dersId": {{dersId}},
+  "tarih": "2026-12-17",
+  "dersSaati": 2
+}
+
+###
 
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
 Accept: application/json

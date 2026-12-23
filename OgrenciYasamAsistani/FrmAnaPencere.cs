@@ -11,6 +11,8 @@ namespace OgrenciYasamAsistani
         {
             InitializeComponent();
             btnAnaSayfa.Click += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
+            btnDonemler.Click += (_, _) => SayfaAc("Dönemler", () => new FrmDonemler(), btnDonemler);
+            btnDevamsizlik.Click += (_, _) => SayfaAc("Devamsızlık", () => new FrmDevamsizlik(), btnDevamsizlik);
             btnDersler.Click += (_, _) => SayfaAc("Dersler", () => new Form1(), btnDersler);
             btnTakvim.Click += (_, _) => SayfaAc("Takvim", () => new FrmTakvim(), btnTakvim);
             btnHaftalikPlan.Click += (_, _) => SayfaAc("Haftalık Plan", () => new FrmHaftalikPlan(), btnHaftalikPlan);
@@ -40,7 +42,7 @@ namespace OgrenciYasamAsistani
             lblBaslik.Text = baslik;
 
             // Açık olan sayfanın menü düğmesini belirginleştirir.
-            foreach (var dugme in new[] { btnAnaSayfa, btnDersler, btnTakvim, btnHaftalikPlan, btnGorevlerim })
+            foreach (var dugme in new[] { btnAnaSayfa, btnDonemler, btnDersler, btnDevamsizlik, btnTakvim, btnHaftalikPlan, btnGorevlerim })
                 dugme.Enabled = dugme != secilenDugme;
         }
     }

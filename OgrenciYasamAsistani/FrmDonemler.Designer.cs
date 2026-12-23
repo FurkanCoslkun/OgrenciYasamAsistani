@@ -1,0 +1,106 @@
+using DevExpress.XtraEditors;
+
+namespace OgrenciYasamAsistani;
+
+partial class FrmDonemler
+{
+    private LabelControl lblAd;
+    private TextEdit txtDonemAdi;
+    private SimpleButton btnKaydet;
+    private SimpleButton btnVazgec;
+    private SimpleButton btnYenile;
+    private ListBoxControl lstDonemler;
+    private Label lblDurum;
+    private SimpleButton btnDuzenle;
+    private SimpleButton btnSil;
+
+    private void InitializeComponent()
+    {
+        lblAd = new LabelControl();
+        txtDonemAdi = new TextEdit();
+        btnKaydet = new SimpleButton();
+        btnVazgec = new SimpleButton();
+        btnYenile = new SimpleButton();
+        lstDonemler = new ListBoxControl();
+        lblDurum = new Label();
+        btnDuzenle = new SimpleButton();
+        btnSil = new SimpleButton();
+        SuspendLayout();
+        lblAd.Location = new Point(16, 12);
+        lblAd.Name = "lblAd";
+        lblAd.TabIndex = 0;
+        lblAd.Text = "Dönem adı (örneğin 2026-2027 Güz)";
+        txtDonemAdi.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        txtDonemAdi.Location = new Point(16, 36);
+        txtDonemAdi.Name = "txtDonemAdi";
+        txtDonemAdi.Size = new Size(428, 22);
+        txtDonemAdi.TabIndex = 1;
+        txtDonemAdi.Properties.MaxLength = 60;
+        txtDonemAdi.AccessibleName = "Dönem adı";
+        btnKaydet.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnKaydet.Location = new Point(460, 30);
+        btnKaydet.Name = "btnKaydet";
+        btnKaydet.Size = new Size(116, 30);
+        btnKaydet.TabIndex = 2;
+        btnKaydet.Text = "Dönem Ekle";
+        btnVazgec.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnVazgec.Location = new Point(584, 30);
+        btnVazgec.Name = "btnVazgec";
+        btnVazgec.Size = new Size(96, 30);
+        btnVazgec.TabIndex = 3;
+        btnVazgec.Text = "Vazgeç";
+        btnVazgec.Visible = false;
+        btnYenile.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnYenile.Location = new Point(688, 30);
+        btnYenile.Name = "btnYenile";
+        btnYenile.Size = new Size(96, 30);
+        btnYenile.TabIndex = 4;
+        btnYenile.Text = "Yenile";
+        lstDonemler.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lstDonemler.Location = new Point(16, 82);
+        lstDonemler.Name = "lstDonemler";
+        lstDonemler.Size = new Size(768, 360);
+        lstDonemler.TabIndex = 5;
+        lstDonemler.HorizontalScrollbar = true;
+        lstDonemler.ItemHeight = 30;
+        lstDonemler.AccessibleName = "Dönemler";
+        lblDurum.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        lblDurum.Location = new Point(16, 448);
+        lblDurum.Name = "lblDurum";
+        lblDurum.Size = new Size(548, 44);
+        lblDurum.TabIndex = 6;
+        lblDurum.TextAlign = ContentAlignment.MiddleLeft;
+        btnDuzenle.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnDuzenle.Location = new Point(576, 454);
+        btnDuzenle.Name = "btnDuzenle";
+        btnDuzenle.Size = new Size(112, 30);
+        btnDuzenle.TabIndex = 7;
+        btnDuzenle.Text = "Düzenle";
+        btnDuzenle.Enabled = false;
+        btnSil.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnSil.Location = new Point(696, 454);
+        btnSil.Name = "btnSil";
+        btnSil.Size = new Size(88, 30);
+        btnSil.TabIndex = 8;
+        btnSil.Text = "Sil";
+        btnSil.Appearance.ForeColor = Color.Firebrick;
+        btnSil.Appearance.Options.UseForeColor = true;
+        btnSil.Enabled = false;
+        AutoScaleDimensions = new SizeF(7F, 15F);
+        AutoScaleMode = AutoScaleMode.Font;
+        ClientSize = new Size(800, 500);
+        Controls.Add(lblAd);
+        Controls.Add(txtDonemAdi);
+        Controls.Add(btnKaydet);
+        Controls.Add(btnVazgec);
+        Controls.Add(btnYenile);
+        Controls.Add(lstDonemler);
+        Controls.Add(lblDurum);
+        Controls.Add(btnDuzenle);
+        Controls.Add(btnSil);
+        Name = "FrmDonemler";
+        Text = "Dönemler";
+        ResumeLayout(false);
+        PerformLayout();
+    }
+}

@@ -35,9 +35,68 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("DevamsizlikLimiti")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DonemId")
+                        .HasColumnType("int");
+
                     b.HasKey("DersId");
 
-                    b.ToTable("Dersler");
+                    b.HasIndex("DonemId");
+
+                    b.ToTable("Dersler", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ders_Limit", "[DevamsizlikLimiti] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.DevamsizlikKaydi", b =>
+                {
+                    b.Property<int>("DevamsizlikKaydiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DevamsizlikKaydiId"));
+
+                    b.Property<int>("DersId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DersSaati")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.HasKey("DevamsizlikKaydiId");
+
+                    b.HasIndex("DersId", "Tarih");
+
+                    b.ToTable("DevamsizlikKayitlari", t =>
+                        {
+                            t.HasCheckConstraint("CK_Devamsizlik_Saat", "[DersSaati] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Donem", b =>
+                {
+                    b.Property<int>("DonemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DonemId"));
+
+                    b.Property<string>("DonemAdi")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("DonemId");
+
+                    b.HasIndex("DonemAdi")
+                        .IsUnique();
+
+                    b.ToTable("Donemler");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Gorev", b =>
@@ -86,6 +145,26 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("GorevTarihleri");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Ders", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Donem", "Donem")
+                        .WithMany()
+                        .HasForeignKey("DonemId");
+
+                    b.Navigation("Donem");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.DevamsizlikKaydi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Ders", "Ders")
+                        .WithMany()
+                        .HasForeignKey("DersId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ders");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Gorev", b =>
