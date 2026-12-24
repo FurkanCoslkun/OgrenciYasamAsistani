@@ -4,6 +4,42 @@
 @silinecekGorevTarihiId = 0
 @silinecekGorevId = 0
 @dersId = 1
+@donemId = 1
+
+### Aşağıdaki örnekler için dersId ve donemId değerlerini mevcut kayıtlarına göre ayarla.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami?donemId={{donemId}}
+
+### Aktif dönem seçimi
+PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler/{{donemId}}/aktif
+
+### Pazartesi (1), salı (2), ... cumartesi (6), pazar (0)
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami
+Content-Type: application/json
+
+{
+  "dersId": {{dersId}},
+  "gun": 1,
+  "baslangicSaati": "09:00:00",
+  "bitisSaati": "10:00:00",
+  "derslik": "B-201"
+}
+
+### Aktif dönemde pazartesi
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami/gunluk?tarih=2026-12-21
+
+### Derse not ekle
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/derskaynaklari
+Content-Type: application/json
+
+{
+  "dersId": {{dersId}},
+  "kaynakTuru": "Not",
+  "baslik": "Kısa tekrar",
+  "icerik": "Ağaç dolaşma sıraları"
+}
+
+### Ders kaynakları
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/derskaynaklari?dersId={{dersId}}
 
 ### Dönemler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler

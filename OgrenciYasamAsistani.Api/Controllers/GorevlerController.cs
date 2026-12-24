@@ -134,6 +134,8 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 .ThenBy(g => g.GorevId)
                 .ToListAsync(iptal);
 
+
+
             return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
         }
 

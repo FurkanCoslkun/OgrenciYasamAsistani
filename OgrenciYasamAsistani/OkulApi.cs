@@ -5,7 +5,7 @@ using DevExpress.XtraEditors;
 
 namespace OgrenciYasamAsistani;
 
-// Üç ekranda aynı istek ve hata yönetimini kullanırız.
+// Okul ekranlarında aynı istek ve hata yönetimini kullanırız.
 internal static class OkulApi
 {
     public static async Task<List<T>> Liste<T>(string adres) =>
@@ -18,6 +18,12 @@ internal static class OkulApi
         using var yanit = id.HasValue
             ? await ApiBaglantisi.Istemci.PutAsJsonAsync($"{adres}/{id}", veri)
             : await ApiBaglantisi.Istemci.PostAsJsonAsync(adres, veri);
+        await KontrolEt(yanit);
+    }
+
+    public static async Task AktifYap(int donemId)
+    {
+        using var yanit = await ApiBaglantisi.Istemci.PutAsync($"api/donemler/{donemId}/aktif", null);
         await KontrolEt(yanit);
     }
 
@@ -63,7 +69,10 @@ internal static class OkulApi
     }
 }
 
-public record DonemSatiri(int DonemId, string DonemAdi);
+public record DonemSatiri(int DonemId, string DonemAdi, bool AktifMi = false)
+{
+    public string Ozet => AktifMi ? $"{DonemAdi}   ·   Aktif dönem" : DonemAdi;
+}
 
 public class DersListesiSatiri
 {

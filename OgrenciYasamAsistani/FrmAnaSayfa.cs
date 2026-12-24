@@ -12,18 +12,29 @@ namespace OgrenciYasamAsistani
         public FrmAnaSayfa()
         {
             InitializeComponent();
-            lstBugunkuGorevler.DisplayMember = nameof(HaftalikGorevSatiri.Ozet);
+            DersTablosunuHazirla();
+            lstBugunkuGorevler.DisplayMember = nameof(HaftalikGorevSatiri.GunlukOzet);
             GorevDugmeleri.Bagla(lstBugunkuGorevler, btnGorevDurumu, btnDuzenle, btnSil,
                 lblGorevOzeti, BugunkuGorevleriYukleAsync);
+            btnYenile.Click += async (_, _) => await GunuYenileAsync();
+            saat.Tick += async (_, _) =>
+            {
+                // Gece yarısında hem görevler hem de haftanın günü değişir.
+                if (gosterilenGun != DateTime.Today) await GunuYenileAsync();
+                else SaatleriGuncelle(TimeOnly.FromDateTime(DateTime.Now));
+            };
             VisibleChanged += async (_, _) =>
             {
                 // Sayfaya her dönüşte takvimdeki son değişiklikleri alır.
-                if (Visible)
-                    await BugunkuGorevleriYukleAsync();
-                else
-                    yukleme?.Cancel();
+                saat.Enabled = Visible;
+                if (Visible) await GunuYenileAsync();
+                else YuklemeleriDurdur();
             };
-            Disposed += (_, _) => yukleme?.Cancel();
+            Disposed += (_, _) =>
+            {
+                saat.Dispose();
+                YuklemeleriDurdur();
+            };
         }
 
         private async Task BugunkuGorevleriYukleAsync()
@@ -52,7 +63,7 @@ namespace OgrenciYasamAsistani
                 int tamamlanan = gorevler.Count(g => g.TamamlandiMi);
                 lblGorevOzeti.Text = gorevler.Count == 0
                     ? "Bugün için görevin yok."
-                    : $"{gorevler.Count} görevden {tamamlanan} tanesi tamamlandı.";
+                    : $"{gorevler.Count - tamamlanan} bekleyen   ·   {tamamlanan} tamamlanan görev";
             }
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
             {

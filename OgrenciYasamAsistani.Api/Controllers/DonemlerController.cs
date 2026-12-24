@@ -16,6 +16,21 @@ public class DonemlerController(AppDbContext db) : ControllerBase
     [HttpPost]
     public Task<IActionResult> Ekle(DonemIstegi istek) => Kaydet(null, istek);
 
+    [HttpPut("{id:int}/aktif")]
+    public async Task<IActionResult> AktifYap(int id)
+    {
+        // İki güncelleme birlikte kaydedilir. Hata olursa eski seçim korunur.
+        await using var islem = await db.Database.BeginTransactionAsync();
+        if (!await db.Donemler.AnyAsync(d => d.DonemId == id)) return NotFound();
+        await db.Donemler.Where(d => d.AktifMi)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.AktifMi, false));
+        int sonuc = await db.Donemler.Where(d => d.DonemId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.AktifMi, true));
+        if (sonuc == 0) return NotFound();
+        await islem.CommitAsync();
+        return NoContent();
+    }
+
     [HttpPut("{id:int}")]
     public Task<IActionResult> Duzenle(int id, DonemIstegi istek) => Kaydet(id, istek);
 

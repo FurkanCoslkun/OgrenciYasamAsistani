@@ -48,6 +48,9 @@ namespace OgrenciYasamAsistani.Api.Controllers
 
             var ders = id.HasValue ? await _context.Dersler.FindAsync(id.Value) : new Ders { DersAdi = ad };
             if (ders == null) return NotFound();
+            if (id.HasValue && ders.DonemId != istek.DonemId &&
+                await _context.DersProgramlari.AnyAsync(p => p.DersId == id))
+                return Conflict("Dönemi değiştirmeden önce bu dersin programdaki saatlerini kaldır.");
             ders.DersAdi = ad;
             ders.DonemId = istek.DonemId;
             ders.DevamsizlikLimiti = istek.DevamsizlikLimiti;
@@ -64,6 +67,10 @@ namespace OgrenciYasamAsistani.Api.Controllers
             if (await _context.Gorevler.AnyAsync(g => g.DersId == id) ||
                 await _context.DevamsizlikKayitlari.AnyAsync(k => k.DersId == id))
                 return Conflict("Görevi veya devamsızlık kaydı olan ders silinemez.");
+
+            if (await _context.DersProgramlari.AnyAsync(p => p.DersId == id) ||
+                await _context.DersKaynaklari.AnyAsync(k => k.DersId == id))
+                return Conflict("Programda yer alan veya kaynağı olan ders silinemez.");
 
             _context.Dersler.Remove(ders);
             await _context.SaveChangesAsync();

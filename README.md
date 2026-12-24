@@ -36,6 +36,19 @@ dotnet tool run dotnet-ef database update --project .\OgrenciYasamAsistani.Api -
 
 Kullanım %80'e ulaşınca durum **Kritik** olur. Limite ulaşınca **Limit doldu** görünür. Aşım varsa kalan hak sıfır gösterilir ve aşım miktarı ayrıca yazılır. Bağlı dersleri olan dönemler, görev veya devamsızlık kaydı bulunan dersler silinemez.
 
+## Haftalık ders programı ve günün özeti
+
+1. **Dönemler** ekranında bir dönem seçip **Aktif Yap** düğmesine bas. İlk kurulumda aktif dönem seçili değildir.
+2. **Dersler** ekranında dersleri bu döneme bağla. **Ders Programı** ekranında dönem, ders, gün ve saat aralığını seç. İstersen dersliği de yaz. **Saati Ekle** ile kaydet.
+3. Haftanın her günü ayrı bir sütunda gösterilir. Bir derse tıklayıp saatini düzenleyebilir veya o program kaydını silebilirsin. Aynı dönemde ve aynı günde çakışan dersler kaydedilmez. Bir dersin bitişi diğerinin başlangıcı olabilir.
+4. **Ana Sayfa** bilgisayarın tarihine göre aktif dönemin bugünkü derslerini listeler. Devam eden ders yeşil renkle vurgulanır. Sonraki dersin saati ve dersliği tablonun altında görünür. Saat kontrolü 15 saniyede bir yapılır. Gün değiştiğinde görevler ve dersler yeniden yüklenir.
+
+Bir dersin programda saati varsa dönemi değiştirmeden önce o dersin saatlerini kaldır. Programa veya kaynaklara bağlı dersler, mevcut kayıtların korunması için silinemez.
+
+## Ders kaynakları
+
+**Ders Kaynakları** ekranında dersi ve türü seç. Başlığı ve içeriği girip kaydet. Listeden seçtiğin notu aynı ekranda okuyabilir, HTTP/HTTPS bağlantılarını ve PDF dosyalarını **Aç** düğmesiyle görüntüleyebilirsin. Yerel PDF için yalnızca dosya yolu saklanır. Dosyayı taşırsan kaynağı düzenleyip yeni yolu seç. Kaynak kaydını silmek bilgisayardaki PDF'yi silmez.
+
 ## Görevlerim
 
 Sol menüden **Görevlerim** ekranını aç. Tarih filtreleri API'nin çalıştığı bilgisayarın tarihini kullanır.
@@ -54,7 +67,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 5 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`) | En az 15 |
-| WinForms formu | 9 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler ve Devamsızlık) | En az 15 |
+| Veri tablosu | 7 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`) | En az 15 |
+| WinForms formu | 11 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı ve Ders Kaynakları) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

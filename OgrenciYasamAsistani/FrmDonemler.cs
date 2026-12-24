@@ -8,7 +8,18 @@ public partial class FrmDonemler : Form
     public FrmDonemler()
     {
         InitializeComponent();
-        lstDonemler.DisplayMember = nameof(DonemSatiri.DonemAdi);
+        lstDonemler.DisplayMember = nameof(DonemSatiri.Ozet);
+        btnAktif.Click += async (_, _) =>
+        {
+            if (Secili is not { } donem) return;
+            await OkulApi.Calistir(this, lblDurum, async () =>
+            {
+                await OkulApi.AktifYap(donem.DonemId);
+                await Yukle("Ana Sayfa bu dönemin derslerini gösterecek.");
+                if (!IsDisposed) lstDonemler.SelectedValue = donem.DonemId;
+            });
+        };
+        lstDonemler.ValueMember = nameof(DonemSatiri.DonemId);
         VisibleChanged += async (_, _) => { if (Visible) await Yenile(); };
         btnYenile.Click += async (_, _) => await Yenile();
         btnVazgec.Click += (_, _) => Temizle();
@@ -65,7 +76,8 @@ public partial class FrmDonemler : Form
         var donemler = await OkulApi.Liste<DonemSatiri>("api/donemler");
         if (IsDisposed) return;
         lstDonemler.DataSource = donemler;
-        btnDuzenle.Enabled = btnSil.Enabled = donemler.Count > 0;
-        lblDurum.Text = mesaj ?? $"{donemler.Count} dönem kayıtlı.";
+        btnAktif.Enabled = btnDuzenle.Enabled = btnSil.Enabled = donemler.Count > 0;
+        lblDurum.Text = mesaj ?? (donemler.Any(d => d.AktifMi) ? $"{donemler.Count} dönem kayıtlı."
+            : "Ana Sayfa için bir dönem seçip Aktif Yap'a bas.");
     }
 }

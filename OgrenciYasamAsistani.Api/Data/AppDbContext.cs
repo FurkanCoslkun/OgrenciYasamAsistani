@@ -15,10 +15,24 @@ namespace OgrenciYasamAsistani.Api.Data
         public DbSet<GorevTarihi> GorevTarihleri => Set<GorevTarihi>();
         public DbSet<Donem> Donemler => Set<Donem>();
         public DbSet<DevamsizlikKaydi> DevamsizlikKayitlari => Set<DevamsizlikKaydi>();
+        public DbSet<DersProgrami> DersProgramlari => Set<DersProgrami>();
+        public DbSet<DersKaynagi> DersKaynaklari => Set<DersKaynagi>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Donem>().HasIndex(d => d.DonemAdi).IsUnique();
+            // Pasif dönem sayısı sınırsız, aktif dönem en fazla bir tane olabilir.
+            modelBuilder.Entity<Donem>().HasIndex(d => d.AktifMi)
+                .IsUnique().HasFilter("[AktifMi] = 1");
+
+            var program = modelBuilder.Entity<DersProgrami>();
+            program.HasOne(p => p.Ders).WithMany().HasForeignKey(p => p.DersId)
+                .OnDelete(DeleteBehavior.Restrict);
+            program.HasIndex(p => new { p.Gun, p.BaslangicSaati });
+            program.ToTable(t => t.HasCheckConstraint("CK_Program_GunSaat",
+                "[Gun] BETWEEN 0 AND 6 AND [BaslangicSaati] < [BitisSaati]"));
+            modelBuilder.Entity<DersKaynagi>().HasOne(k => k.Ders).WithMany()
+                .HasForeignKey(k => k.DersId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Ders>().ToTable(t => t.HasCheckConstraint(
                 "CK_Ders_Limit", "[DevamsizlikLimiti] >= 0"));
 

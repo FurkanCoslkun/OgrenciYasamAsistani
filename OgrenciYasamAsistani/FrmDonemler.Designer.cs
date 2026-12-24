@@ -13,6 +13,7 @@ partial class FrmDonemler
     private Label lblDurum;
     private SimpleButton btnDuzenle;
     private SimpleButton btnSil;
+    private SimpleButton btnAktif;
 
     private void InitializeComponent()
     {
@@ -25,6 +26,7 @@ partial class FrmDonemler
         lblDurum = new Label();
         btnDuzenle = new SimpleButton();
         btnSil = new SimpleButton();
+        btnAktif = new SimpleButton();
         SuspendLayout();
         lblAd.Location = new Point(16, 12);
         lblAd.Name = "lblAd";
@@ -67,7 +69,13 @@ partial class FrmDonemler
         lblDurum.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         lblDurum.Location = new Point(16, 448);
         lblDurum.Name = "lblDurum";
-        lblDurum.Size = new Size(548, 44);
+        lblDurum.Size = new Size(426, 44);
+        btnAktif.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+        btnAktif.Location = new Point(456, 454);
+        btnAktif.Size = new Size(112, 30);
+        btnAktif.Name = "btnAktif";
+        btnAktif.Text = "Aktif Yap";
+        btnAktif.TabIndex = 6;
         lblDurum.TabIndex = 6;
         lblDurum.TextAlign = ContentAlignment.MiddleLeft;
         btnDuzenle.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -98,6 +106,7 @@ partial class FrmDonemler
         Controls.Add(lblDurum);
         Controls.Add(btnDuzenle);
         Controls.Add(btnSil);
+        Controls.Add(btnAktif);
         Name = "FrmDonemler";
         Text = "Dönemler";
         ResumeLayout(false);

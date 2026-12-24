@@ -1,0 +1,112 @@
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using DevExpress.XtraGrid.Views.Grid;
+
+namespace OgrenciYasamAsistani;
+
+public partial class FrmAnaSayfa
+{
+    private readonly System.Windows.Forms.Timer saat = new() { Interval = 15000 };
+    private DateTime gosterilenGun;
+    private CancellationTokenSource? dersYukleme;
+    private GunlukProgram? program;
+
+    private void DersTablosunuHazirla()
+    {
+        var tablo = new GridView(grdBugun);
+        grdBugun.MainView = tablo;
+        tablo.OptionsBehavior.Editable = false;
+        tablo.OptionsBehavior.AutoPopulateColumns = false;
+        tablo.OptionsView.ShowGroupPanel = false;
+        tablo.OptionsView.ShowIndicator = false;
+        tablo.OptionsCustomization.AllowFilter = false;
+        tablo.OptionsCustomization.AllowSort = false;
+        tablo.OptionsSelection.EnableAppearanceFocusedCell = false;
+        tablo.OptionsSelection.EnableAppearanceFocusedRow = false;
+        tablo.RowHeight = 24;
+        tablo.Columns.AddVisible(nameof(GununDersi.Saat), "Saat").Width = 126;
+        tablo.Columns.AddVisible(nameof(GununDersi.Ders), "Ders").Width = 265;
+        tablo.Columns.AddVisible(nameof(GununDersi.Derslik), "Derslik").Width = 114;
+        tablo.Columns.AddVisible(nameof(GununDersi.Durum), "Durum").Width = 132;
+        tablo.RowCellStyle += (_, e) =>
+        {
+            if (tablo.GetRow(e.RowHandle) is not GununDersi satir) return;
+            if (satir.Durum == "Devam ediyor")
+            {
+                e.Appearance.BackColor = Color.FromArgb(223, 245, 234);
+                e.Appearance.ForeColor = Color.FromArgb(18, 97, 66);
+                e.Appearance.FontStyleDelta = FontStyle.Bold;
+            }
+            else if (satir.Durum == "Bitti") e.Appearance.ForeColor = Color.DimGray;
+            else if (satir.Durum == "Sıradaki") e.Appearance.ForeColor = Color.FromArgb(158, 74, 0);
+        };
+    }
+
+    private void YuklemeleriDurdur()
+    {
+        yukleme?.Cancel();
+        dersYukleme?.Cancel();
+    }
+
+    private Task GunuYenileAsync()
+    {
+        gosterilenGun = DateTime.Today;
+        return Task.WhenAll(BugunkuGorevleriYukleAsync(), DersleriYukleAsync());
+    }
+
+    private async Task DersleriYukleAsync()
+    {
+        dersYukleme?.Cancel();
+        using var istek = new CancellationTokenSource();
+        dersYukleme = istek;
+        program = null;
+        grdBugun.DataSource = null;
+        lblDersOzeti.Text = "Dersler yükleniyor…";
+        lblSiradaki.Text = "";
+        try
+        {
+            var sonuc = await ApiBaglantisi.Istemci.GetFromJsonAsync<GunlukProgram>(
+                $"api/dersprogrami/gunluk?tarih={gosterilenGun:yyyy-MM-dd}", istek.Token);
+            if (IsDisposed || istek.IsCancellationRequested) return;
+            if (sonuc?.Dersler == null) throw new JsonException();
+            program = sonuc;
+            lblDersOzeti.Text = sonuc.DonemAdi == null ? "Aktif dönem seçilmedi"
+                : $"Bugünkü dersler ({sonuc.Dersler.Count})   ·   {sonuc.DonemAdi}";
+            SaatleriGuncelle(TimeOnly.FromDateTime(DateTime.Now));
+        }
+        catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            if (!IsDisposed && !istek.IsCancellationRequested)
+                lblDersOzeti.Text = "Program alınamadı. API'yi kontrol edip Yenile'ye bas.";
+        }
+        finally
+        {
+            if (dersYukleme == istek) dersYukleme = null;
+        }
+    }
+
+    private void SaatleriGuncelle(TimeOnly simdi)
+    {
+        if (program == null) return;
+        // Saati yerel olarak karşılaştırırız. Her kontrolde API'ye istek gitmez.
+        var siradaki = program.Dersler.FirstOrDefault(d => d.BaslangicSaati > simdi);
+        var satirlar = program.Dersler.Select(d => new GununDersi(d.Saat, d.DersAdi, d.Derslik ?? "—",
+            simdi >= d.BitisSaati ? "Bitti" : simdi >= d.BaslangicSaati ? "Devam ediyor"
+            : d == siradaki ? "Sıradaki" : "Planlandı")).ToList();
+        if (grdBugun.DataSource is not List<GununDersi> onceki || !onceki.SequenceEqual(satirlar))
+            grdBugun.DataSource = satirlar;
+
+        if (program.DonemAdi == null)
+            lblSiradaki.Text = "Dönemler ekranında bir dönem seçip Aktif Yap'a bas.";
+        else if (siradaki != null)
+            lblSiradaki.Text = $"Sıradaki ders   ·   {siradaki.BaslangicSaati:HH:mm}   {siradaki.DersAdi}"
+                + (siradaki.Derslik == null ? "" : $"   ·   {siradaki.Derslik}");
+        else if (satirlar.Count == 0) lblSiradaki.Text = "Bugün programında ders yok.";
+        else lblSiradaki.Text = simdi < program.Dersler.Last().BitisSaati
+            ? "Günün son dersi devam ediyor." : "Bugünün dersleri bitti.";
+    }
+
+    private record GunlukProgram(string? DonemAdi, List<ProgramSatiri> Dersler);
+    private record GununDersi(string Saat, string Ders, string Derslik, string Durum);
+}
