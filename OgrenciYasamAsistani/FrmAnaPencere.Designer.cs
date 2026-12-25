@@ -14,6 +14,8 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnTakvim;
         private DevExpress.XtraEditors.SimpleButton btnHaftalikPlan;
         private DevExpress.XtraEditors.SimpleButton btnGorevlerim;
+        private DevExpress.XtraEditors.SimpleButton btnCalisma;
+        private DevExpress.XtraEditors.SimpleButton btnHedef;
 
         private void InitializeComponent()
         {
@@ -29,6 +31,8 @@ namespace OgrenciYasamAsistani
             btnTakvim = new DevExpress.XtraEditors.SimpleButton();
             btnHaftalikPlan = new DevExpress.XtraEditors.SimpleButton();
             btnGorevlerim = new DevExpress.XtraEditors.SimpleButton();
+            btnCalisma = new DevExpress.XtraEditors.SimpleButton();
+            btnHedef = new DevExpress.XtraEditors.SimpleButton();
             pnlMenu.SuspendLayout();
             SuspendLayout();
             // Sol menü her sayfada görünür kalır.
@@ -81,7 +85,19 @@ namespace OgrenciYasamAsistani
             btnGorevlerim.Size = new Size(156, 38);
             btnGorevlerim.Text = "Görevlerim";
             btnGorevlerim.TabIndex = 8;
+            btnCalisma.Location = new Point(12, 452);
+            btnCalisma.Name = "btnCalisma";
+            btnCalisma.Size = new Size(156, 38);
+            btnCalisma.Text = "Çalışma Takibi";
+            btnCalisma.TabIndex = 9;
+            btnHedef.Location = new Point(12, 500);
+            btnHedef.Name = "btnHedef";
+            btnHedef.Size = new Size(156, 38);
+            btnHedef.Text = "Çalışma Hedefleri";
+            btnHedef.TabIndex = 10;
             pnlMenu.AutoScroll = true;
+            pnlMenu.Controls.Add(btnCalisma);
+            pnlMenu.Controls.Add(btnHedef);
             pnlMenu.Controls.Add(btnDersProgrami);
             pnlMenu.Controls.Add(btnKaynaklar);
             pnlMenu.Controls.Add(btnAnaSayfa);

@@ -5,6 +5,33 @@
 @silinecekGorevId = 0
 @dersId = 1
 @donemId = 1
+@calismaTarihi = 2026-12-25
+
+### Çalışma geçmişi için dersId değerini mevcut bir dersle eşleştir.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar?dersId={{dersId}}
+
+### Seçilen günün ve o günün bulunduğu haftanın ders bazında özeti
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar/haftalik?tarih={{calismaTarihi}}
+
+### Seçilen ders için bir saatlik hedef ekler. Aynı hafta için yalnızca bir kere gönder.
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar/hedefler
+Content-Type: application/json
+
+{
+  "dersId": {{dersId}},
+  "tarih": "{{calismaTarihi}}",
+  "hedefDakika": 60
+}
+
+### Yarım saatlik çalışma ekler. Her gönderimde yeni kayıt oluşur.
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar
+Content-Type: application/json
+
+{
+  "dersId": {{dersId}},
+  "tarih": "{{calismaTarihi}}",
+  "sureSaniye": 1800
+}
 
 ### Aşağıdaki örnekler için dersId ve donemId değerlerini mevcut kayıtlarına göre ayarla.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami?donemId={{donemId}}

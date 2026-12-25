@@ -22,6 +22,61 @@ namespace OgrenciYasamAsistani.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaHedefi", b =>
+                {
+                    b.Property<int>("CalismaHedefiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CalismaHedefiId"));
+
+                    b.Property<int>("DersId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("HaftaBaslangici")
+                        .HasColumnType("date");
+
+                    b.Property<int>("HedefDakika")
+                        .HasColumnType("int");
+
+                    b.HasKey("CalismaHedefiId");
+
+                    b.HasIndex("DersId", "HaftaBaslangici")
+                        .IsUnique();
+
+                    b.ToTable("CalismaHedefleri", t =>
+                        {
+                            t.HasCheckConstraint("CK_Hedef_Dakika", "[HedefDakika] BETWEEN 1 AND 10080");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaKaydi", b =>
+                {
+                    b.Property<int>("CalismaKaydiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CalismaKaydiId"));
+
+                    b.Property<int>("DersId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SureSaniye")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.HasKey("CalismaKaydiId");
+
+                    b.HasIndex("DersId", "Tarih");
+
+                    b.ToTable("CalismaKayitlari", t =>
+                        {
+                            t.HasCheckConstraint("CK_Calisma_Sure", "[SureSaniye] BETWEEN 1 AND 86400");
+                        });
+                });
+
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Ders", b =>
                 {
                     b.Property<int>("DersId")
@@ -221,6 +276,28 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("GorevTarihleri");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaHedefi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Ders", "Ders")
+                        .WithMany()
+                        .HasForeignKey("DersId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ders");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaKaydi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Ders", "Ders")
+                        .WithMany()
+                        .HasForeignKey("DersId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ders");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Ders", b =>

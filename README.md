@@ -49,6 +49,15 @@ Bir dersin programda saati varsa dönemi değiştirmeden önce o dersin saatleri
 
 **Ders Kaynakları** ekranında dersi ve türü seç. Başlığı ve içeriği girip kaydet. Listeden seçtiğin notu aynı ekranda okuyabilir, HTTP/HTTPS bağlantılarını ve PDF dosyalarını **Aç** düğmesiyle görüntüleyebilirsin. Yerel PDF için yalnızca dosya yolu saklanır. Dosyayı taşırsan kaynağı düzenleyip yeni yolu seç. Kaynak kaydını silmek bilgisayardaki PDF'yi silmez.
 
+## Çalışma takibi ve hedefler
+
+1. **Çalışma Hedefleri** ekranında haftadan herhangi bir günü seç. Tabloda bir derse tıkla. Saat ve dakikayı girip **Hedef ekle** düğmesine bas. Aynı satırdan hedefi değiştirebilir veya kaldırabilirsin. Her hafta pazartesi başlar ve pazar günü biter.
+2. **Çalışma Takibi** ekranında aynı dersi seç. **Başlat** ile süreyi ölç, **Durdur** ile beklet. **Devam et** ile sürdürebilir veya **Kaydet** ile çalışmayı başlangıç gününe yazabilirsin. Sayfa değiştirince süre işlemeye devam eder. **Sıfırla** kaydedilmemiş süreyi temizler.
+3. Elle kayıt için tarih ve süreyi girip **Süre ekle** düğmesine bas. Sağdaki geçmişten seçilen kaydın tarihini ve süresini düzenleyebilir veya kaydı silebilirsin. Bir kayıt en az bir saniye, en çok 24 saattir.
+4. **Ana Sayfa** bugünün ve haftanın toplamını gösterir. **Çalışma Hedefleri** ders başına kalan süreyi ve ilerlemeyi gösterir. Her dersin hedefe katkısı kendi hedefiyle sınırlıdır. Hedefi olmayan dersler ve hedefi aşan süreler toplam çalışmaya dahildir.
+
+Örnek kontrol için bir derse bu hafta bir saat hedef koy ve bugün 30 dakika kaydet. Başka kaydı olmayan derste %50 ilerleme görünür. Süreyi 45 dakikaya değiştirince %75, kaydı silince %0 görünür. Hedefi silmek çalışma geçmişini etkilemez. Takvimdeki görevler plan olarak kalır.
+
 ## Görevlerim
 
 Sol menüden **Görevlerim** ekranını aç. Tarih filtreleri API'nin çalıştığı bilgisayarın tarihini kullanır.
@@ -67,7 +76,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 7 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`) | En az 15 |
-| WinForms formu | 11 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı ve Ders Kaynakları) | En az 15 |
+| Veri tablosu | 9 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`) | En az 15 |
+| WinForms formu | 13 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi ve Çalışma Hedefleri) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

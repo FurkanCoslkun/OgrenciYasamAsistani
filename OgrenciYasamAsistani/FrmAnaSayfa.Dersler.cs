@@ -10,6 +10,7 @@ public partial class FrmAnaSayfa
     private readonly System.Windows.Forms.Timer saat = new() { Interval = 15000 };
     private DateTime gosterilenGun;
     private CancellationTokenSource? dersYukleme;
+    private CancellationTokenSource? calismaYukleme;
     private GunlukProgram? program;
 
     private void DersTablosunuHazirla()
@@ -47,12 +48,38 @@ public partial class FrmAnaSayfa
     {
         yukleme?.Cancel();
         dersYukleme?.Cancel();
+        calismaYukleme?.Cancel();
     }
 
     private Task GunuYenileAsync()
     {
         gosterilenGun = DateTime.Today;
-        return Task.WhenAll(BugunkuGorevleriYukleAsync(), DersleriYukleAsync());
+        return Task.WhenAll(BugunkuGorevleriYukleAsync(), DersleriYukleAsync(), CalismalariYukleAsync());
+    }
+
+    private async Task CalismalariYukleAsync()
+    {
+        calismaYukleme?.Cancel();
+        using var istek = new CancellationTokenSource();
+        calismaYukleme = istek;
+        lblCalisma.Text = "Çalışma özeti yükleniyor…";
+        try
+        {
+            var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikCalisma>>(
+                CalismaOzeti.Adres(gosterilenGun), istek.Token) ?? throw new JsonException();
+            if (IsDisposed || istek.IsCancellationRequested) return;
+            lblCalisma.Text = $"Bugünkü çalışma   {CalismaOzeti.Sure(dersler.Sum(d => d.GunSaniye))}\n"
+                + CalismaOzeti.Hafta(dersler);
+        }
+        catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            if (!IsDisposed && !istek.IsCancellationRequested)
+                lblCalisma.Text = "Çalışma özeti alınamadı. API'yi ve veritabanı güncellemesini kontrol et.";
+        }
+        finally
+        {
+            if (calismaYukleme == istek) calismaYukleme = null;
+        }
     }
 
     private async Task DersleriYukleAsync()

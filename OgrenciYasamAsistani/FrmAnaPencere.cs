@@ -19,6 +19,16 @@ namespace OgrenciYasamAsistani
             btnTakvim.Click += (_, _) => SayfaAc("Takvim", () => new FrmTakvim(), btnTakvim);
             btnHaftalikPlan.Click += (_, _) => SayfaAc("Haftalık Plan", () => new FrmHaftalikPlan(), btnHaftalikPlan);
             btnGorevlerim.Click += (_, _) => SayfaAc("Görevlerim", () => new FrmGorevlerim(), btnGorevlerim);
+            btnCalisma.Click += (_, _) => SayfaAc("Çalışma Takibi", () => new FrmCalismaTakibi(), btnCalisma);
+            btnHedef.Click += (_, _) => SayfaAc("Çalışma Hedefleri", () => new FrmCalismaHedefleri(), btnHedef);
+            FormClosing += (_, e) =>
+            {
+                if (e.CloseReason == CloseReason.UserClosing &&
+                    sayfalar.Values.OfType<FrmCalismaTakibi>().Any(f => f.KaydedilmemisSure))
+                    e.Cancel = XtraMessageBox.Show(this, "Kronometrede kaydedilmemiş süre var. Kaydetmeden çıkılsın mı?",
+                        "Çalışma Takibi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                        MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+            };
             Shown += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
         }
 

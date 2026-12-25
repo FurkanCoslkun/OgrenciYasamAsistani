@@ -72,6 +72,10 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 await _context.DersKaynaklari.AnyAsync(k => k.DersId == id))
                 return Conflict("Programda yer alan veya kaynağı olan ders silinemez.");
 
+            if (await _context.CalismaKayitlari.AnyAsync(k => k.DersId == id) ||
+                await _context.CalismaHedefleri.AnyAsync(h => h.DersId == id))
+                return Conflict("Çalışma kaydı veya haftalık hedefi olan ders silinemez.");
+
             _context.Dersler.Remove(ders);
             await _context.SaveChangesAsync();
             return NoContent();
