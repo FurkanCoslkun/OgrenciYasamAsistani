@@ -6,6 +6,23 @@
 @dersId = 1
 @donemId = 1
 @calismaTarihi = 2026-12-25
+@hesapId = 1
+@kategoriId = 4
+
+### Bakiye, bugünkü gider ve aylık toplamlar
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/ozet
+
+### Hesaplar ve bakiyeler
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/hesaplar
+
+### Kategori kimliklerini buradan kontrol et
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/kategoriler
+
+### Hesap, kategori ve tarih aralığına göre işlemler
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/islemler?hesapId={{hesapId}}&kategoriId={{kategoriId}}&baslangic=2026-12-01&bitis=2026-12-31
+
+### Seçilen hesabın gelen ve giden transferleri
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/transferler?hesapId={{hesapId}}
 
 ### Çalışma geçmişi için dersId değerini mevcut bir dersle eşleştir.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar?dersId={{dersId}}

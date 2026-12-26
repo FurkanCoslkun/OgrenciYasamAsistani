@@ -230,6 +230,211 @@ namespace OgrenciYasamAsistani.Api.Migrations
                     b.ToTable("Donemler");
                 });
 
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.FinansHesabi", b =>
+                {
+                    b.Property<int>("FinansHesabiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FinansHesabiId"));
+
+                    b.Property<decimal>("BaslangicBakiyesi")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("HesapAdi")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("HesapTuru")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("FinansHesabiId");
+
+                    b.HasIndex("HesapAdi")
+                        .IsUnique();
+
+                    b.ToTable("FinansHesaplari", t =>
+                        {
+                            t.HasCheckConstraint("CK_Hesap_Tur", "[HesapTuru] IN ('Nakit', 'Banka')");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.GelirGiderIslemi", b =>
+                {
+                    b.Property<int>("GelirGiderIslemiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GelirGiderIslemiId"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("FinansHesabiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GelirGiderKategoriId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Tutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("GelirGiderIslemiId");
+
+                    b.HasIndex("GelirGiderKategoriId");
+
+                    b.HasIndex("Tarih");
+
+                    b.HasIndex("FinansHesabiId", "Tarih");
+
+                    b.ToTable("GelirGiderIslemleri", t =>
+                        {
+                            t.HasCheckConstraint("CK_Islem_Tutar", "[Tutar] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.GelirGiderKategori", b =>
+                {
+                    b.Property<int>("GelirGiderKategoriId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GelirGiderKategoriId"));
+
+                    b.Property<string>("IslemTuru")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("KategoriAdi")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("GelirGiderKategoriId");
+
+                    b.HasIndex("IslemTuru", "KategoriAdi")
+                        .IsUnique();
+
+                    b.ToTable("GelirGiderKategorileri", t =>
+                        {
+                            t.HasCheckConstraint("CK_Kategori_Tur", "[IslemTuru] IN ('Gelir', 'Gider')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            GelirGiderKategoriId = 1,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Burs"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 2,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Harçlık"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 3,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Maaş"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 4,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Yatırım getirisi"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 5,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Faiz geliri"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 6,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Freelance gelir"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 7,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Ek iş"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 8,
+                            IslemTuru = "Gelir",
+                            KategoriAdi = "Diğer"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 101,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Yemek"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 102,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Ulaşım"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 103,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Market"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 104,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Eğitim"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 105,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Eğlence"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 106,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Giyim"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 107,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Kira"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 108,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Faturalar"
+                        },
+                        new
+                        {
+                            GelirGiderKategoriId = 109,
+                            IslemTuru = "Gider",
+                            KategoriAdi = "Diğer"
+                        });
+                });
+
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Gorev", b =>
                 {
                     b.Property<int>("GorevId")
@@ -276,6 +481,45 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("GorevTarihleri");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.HesapTransferi", b =>
+                {
+                    b.Property<int>("HesapTransferiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HesapTransferiId"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("HedefHesapId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KaynakHesapId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Tarih")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Tutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("HesapTransferiId");
+
+                    b.HasIndex("HedefHesapId");
+
+                    b.HasIndex("KaynakHesapId");
+
+                    b.HasIndex("Tarih");
+
+                    b.ToTable("HesapTransferleri", t =>
+                        {
+                            t.HasCheckConstraint("CK_Transfer_TutarHesap", "[Tutar] > 0 AND [KaynakHesapId] <> [HedefHesapId]");
+                        });
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaHedefi", b =>
@@ -342,6 +586,25 @@ namespace OgrenciYasamAsistani.Api.Migrations
                     b.Navigation("Ders");
                 });
 
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.GelirGiderIslemi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.FinansHesabi", "FinansHesabi")
+                        .WithMany()
+                        .HasForeignKey("FinansHesabiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.GelirGiderKategori", "Kategori")
+                        .WithMany()
+                        .HasForeignKey("GelirGiderKategoriId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FinansHesabi");
+
+                    b.Navigation("Kategori");
+                });
+
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Gorev", b =>
                 {
                     b.HasOne("OgrenciYasamAsistani.Api.Models.Ders", "Ders")
@@ -358,6 +621,25 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .HasForeignKey("GorevId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.HesapTransferi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.FinansHesabi", "HedefHesap")
+                        .WithMany()
+                        .HasForeignKey("HedefHesapId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.FinansHesabi", "KaynakHesap")
+                        .WithMany()
+                        .HasForeignKey("KaynakHesapId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("HedefHesap");
+
+                    b.Navigation("KaynakHesap");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Gorev", b =>

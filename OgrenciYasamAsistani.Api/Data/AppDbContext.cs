@@ -19,9 +19,14 @@ namespace OgrenciYasamAsistani.Api.Data
         public DbSet<DersKaynagi> DersKaynaklari => Set<DersKaynagi>();
         public DbSet<CalismaKaydi> CalismaKayitlari => Set<CalismaKaydi>();
         public DbSet<CalismaHedefi> CalismaHedefleri => Set<CalismaHedefi>();
+        public DbSet<FinansHesabi> FinansHesaplari => Set<FinansHesabi>();
+        public DbSet<GelirGiderKategori> GelirGiderKategorileri => Set<GelirGiderKategori>();
+        public DbSet<GelirGiderIslemi> GelirGiderIslemleri => Set<GelirGiderIslemi>();
+        public DbSet<HesapTransferi> HesapTransferleri => Set<HesapTransferi>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.FinansTablolariniAyarla();
             modelBuilder.Entity<Donem>().HasIndex(d => d.DonemAdi).IsUnique();
             // Pasif dönem sayısı sınırsız, aktif dönem en fazla bir tane olabilir.
             modelBuilder.Entity<Donem>().HasIndex(d => d.AktifMi)

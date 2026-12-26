@@ -58,6 +58,21 @@ Bir dersin programda saati varsa dönemi değiştirmeden önce o dersin saatleri
 
 Örnek kontrol için bir derse bu hafta bir saat hedef koy ve bugün 30 dakika kaydet. Başka kaydı olmayan derste %50 ilerleme görünür. Süreyi 45 dakikaya değiştirince %75, kaydı silince %0 görünür. Hedefi silmek çalışma geçmişini etkilemez. Takvimdeki görevler plan olarak kalır.
 
+## Hesaplar, gelir, gider ve transferler
+
+Kullanıcı girişi ve yetkilendirme tamamlanana kadar yalnızca örnek veriler kullan. Bu ekranlar TL cinsinden kişisel kayıt tutar, bankaya talimat göndermez.
+
+1. **Hesaplarım** ekranında bir nakit ve bir banka hesabı aç. Başlangıç bakiyesi ilk kayıt anındaki paradır. Güncel bakiye için gelirler ve gelen transferler eklenir, giderler ve giden transferler düşülür. Hesap bakiyesi eksiye düşebilir.
+2. **Kategoriler** ekranında hazır kategorileri incele veya yeni bir gelir ya da gider kategorisi ekle. Aynı isim iki farklı türde kullanılabilir. İşlem geçmişi bulunan bir kategorinin türü değiştirilemez.
+3. **Gelir ve Gider** ekranında hesabı ve kategoriyi seç, tarihi ve pozitif tutarı girip **Ekle** düğmesine bas. Listeyi hesap, kategori ve tarih aralığına göre süzmek için alt satırdaki filtreleri kullan. İki tarih de aralığa dahildir. Özet, listelenen kayıtları toplar.
+4. **Hesaplar Arası Transfer** ekranında iki farklı hesap seç. Tek kayıt hem kaynak hem hedef hesaba yansır. Hesap filtresi gelen ve giden transferleri birlikte gösterir. Transferler gelir ve gider toplamlarının dışında kalır.
+5. Bir kaydı değiştirmek için tablodan seçip **Düzenle**, ardından **Güncelle** düğmesine bas. **Sil** düğmesi onay ister. Geçmişi olan hesaplar ve kategoriler silinemez.
+6. **Ana Sayfa** toplam bakiyeyi, bugünkü harcamayı ve ay başından bugüne kadar olan gelir ve giderleri gösterir.
+
+### Örnek kontrol
+
+Boş bir örnek veritabanında banka hesabına 3.000 TL, cüzdana 500 TL açılış bakiyesi gir. Bankadan cüzdana 500 TL aktar. Bankada 2.500 TL ve cüzdanda 1.000 TL kalmalı. Toplam hâlâ 3.500 TL olmalı. Bugün bankaya 750 TL yatırım getirisi ve cüzdana 150 TL yemek gideri ekle. Ana sayfada toplam 4.100 TL, bugünkü harcama 150 TL, aylık gelir 750 TL ve gider 150 TL görünmeli.
+
 ## Görevlerim
 
 Sol menüden **Görevlerim** ekranını aç. Tarih filtreleri API'nin çalıştığı bilgisayarın tarihini kullanır.
@@ -76,7 +91,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 9 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`) | En az 15 |
-| WinForms formu | 13 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi ve Çalışma Hedefleri) | En az 15 |
+| Veri tablosu | 13 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`) | En az 15 |
+| WinForms formu | 17 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

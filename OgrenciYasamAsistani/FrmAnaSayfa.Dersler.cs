@@ -11,6 +11,7 @@ public partial class FrmAnaSayfa
     private DateTime gosterilenGun;
     private CancellationTokenSource? dersYukleme;
     private CancellationTokenSource? calismaYukleme;
+    private CancellationTokenSource? finansYukleme;
     private GunlukProgram? program;
 
     private void DersTablosunuHazirla()
@@ -49,12 +50,38 @@ public partial class FrmAnaSayfa
         yukleme?.Cancel();
         dersYukleme?.Cancel();
         calismaYukleme?.Cancel();
+        finansYukleme?.Cancel();
     }
 
     private Task GunuYenileAsync()
     {
         gosterilenGun = DateTime.Today;
-        return Task.WhenAll(BugunkuGorevleriYukleAsync(), DersleriYukleAsync(), CalismalariYukleAsync());
+        return Task.WhenAll(BugunkuGorevleriYukleAsync(), DersleriYukleAsync(), CalismalariYukleAsync(), FinansiYukleAsync());
+    }
+
+    private async Task FinansiYukleAsync()
+    {
+        finansYukleme?.Cancel();
+        using var istek = new CancellationTokenSource();
+        finansYukleme = istek;
+        lblFinans.Text = "Finans özeti yükleniyor…";
+        try
+        {
+            var o = await ApiBaglantisi.Istemci.GetFromJsonAsync<FinansOzeti>("api/finans/ozet", istek.Token)
+                ?? throw new JsonException();
+            if (IsDisposed || istek.IsCancellationRequested) return;
+            lblFinans.Text = $"Toplam bakiye   {FinansAlanlari.TL(o.ToplamBakiye)}     ·     Bugünkü harcama   {FinansAlanlari.TL(o.GunlukGider)}\n"
+                + $"Bu ay gelir   {FinansAlanlari.TL(o.AylikGelir)}     ·     Gider   {FinansAlanlari.TL(o.AylikGider)}";
+        }
+        catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            if (!IsDisposed && !istek.IsCancellationRequested)
+                lblFinans.Text = "Finans özeti alınamadı. API'yi ve veritabanı güncellemesini kontrol et.";
+        }
+        finally
+        {
+            if (finansYukleme == istek) finansYukleme = null;
+        }
     }
 
     private async Task CalismalariYukleAsync()
