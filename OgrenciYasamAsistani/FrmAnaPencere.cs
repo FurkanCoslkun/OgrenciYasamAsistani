@@ -25,6 +25,8 @@ namespace OgrenciYasamAsistani
             btnKategoriler.Click += (_, _) => SayfaAc("Kategoriler", () => new FrmKategoriler(), btnKategoriler);
             btnGelirGider.Click += (_, _) => SayfaAc("Gelir ve Gider", () => new FrmGelirGider(), btnGelirGider);
             btnTransfer.Click += (_, _) => SayfaAc("Hesaplar Arası Transfer", () => new FrmHesapTransferleri(), btnTransfer);
+            btnButceler.Click += (_, _) => SayfaAc("Bütçeler", () => new FrmButceler(), btnButceler);
+            btnBirikim.Click += (_, _) => SayfaAc("Birikim Hedefleri", () => new FrmBirikimHedefleri(), btnBirikim);
             FormClosing += (_, e) =>
             {
                 if (e.CloseReason == CloseReason.UserClosing &&

@@ -25,7 +25,7 @@ internal static class FinansPaneli
     }
 }
 
-// Dört form aynı listeleme, düzenleme ve silme akışını kullanır.
+// Finans formları aynı listeleme, düzenleme ve silme akışını kullanır.
 internal sealed class FinansListesi<T> where T : class
 {
     private readonly Form form;
@@ -72,13 +72,35 @@ internal sealed class FinansListesi<T> where T : class
         tablo.FocusedRowChanged += (_, _) => Dugmeler();
         tablo.CustomColumnDisplayText += (_, e) =>
         {
-            if (e.Value is decimal para) e.DisplayText = FinansAlanlari.TL(para);
+            if (e.Value is decimal sayi)
+                e.DisplayText = e.Column?.FieldName == "Yuzde" ? $"%{sayi:0.##}" : FinansAlanlari.TL(sayi);
             if (e.Value is DateOnly gun) e.DisplayText = gun.ToString("dd.MM.yyyy");
         };
     }
 
     public void Sutun(string alan, string baslik, int genislik) =>
         tablo.Columns.AddVisible(alan, baslik).Width = genislik;
+
+    public void IlerlemeSutunu(string baslik, bool butce)
+    {
+        var sutun = tablo.Columns.AddVisible("Yuzde", baslik);
+        sutun.Width = 140;
+        tablo.RowHeight = 38;
+        tablo.CustomDrawCell += (_, e) =>
+        {
+            if (e.Column != sutun || e.CellValue is not decimal yuzde) return;
+            // Çubuk %100'de durur. Aşımın gerçek yüzdesi hücrede okunabilir.
+            e.DefaultDraw();
+            var renk = butce ? yuzde >= 100 ? Color.Firebrick : yuzde >= 80 ? Color.DarkOrange : Color.SeaGreen
+                : yuzde >= 100 ? Color.SeaGreen : Color.SteelBlue;
+            int genislik = Math.Max(0, e.Bounds.Width - 10);
+            var iz = new Rectangle(e.Bounds.X + 5, e.Bounds.Bottom - 7, genislik, 4);
+            e.Cache.FillRectangle(Color.FromArgb(214, 219, 224), iz);
+            iz.Width = (int)(genislik * Math.Clamp(yuzde, 0m, 100m) / 100m);
+            if (iz.Width > 0) e.Cache.FillRectangle(renk, iz);
+            e.Handled = true;
+        };
+    }
 
     public void Kur(string baslik, Control[] giris, Control? filtre = null)
     {

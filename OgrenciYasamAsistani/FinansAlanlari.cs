@@ -14,7 +14,25 @@ internal record IslemSatiri(int GelirGiderIslemiId, int FinansHesabiId, string H
     string KategoriAdi, string IslemTuru, decimal Tutar, DateOnly Tarih, string? Aciklama);
 internal record TransferSatiri(int HesapTransferiId, int KaynakHesapId, string Kaynak, int HedefHesapId,
     string Hedef, decimal Tutar, DateOnly Tarih, string? Aciklama);
-internal record FinansOzeti(decimal ToplamBakiye, decimal GunlukGider, decimal AylikGelir, decimal AylikGider);
+internal record FinansOzeti(decimal ToplamBakiye, decimal GunlukGider, decimal AylikGelir, decimal AylikGider,
+    List<ButceSatiri> Butceler, List<BirikimSatiri> Birikimler);
+
+internal record ButceSatiri(int ButceId, int? GelirGiderKategoriId, string Kapsam, int Yil, int Ay,
+    decimal LimitTutar, decimal Harcanan, decimal Kalan, decimal Yuzde)
+{
+    public string Durum => Kalan < 0 ? "Limit aşıldı" : Kalan == 0 ? "Limit doldu"
+        : Yuzde >= 80 ? "Limite yakın" : "Limit içinde";
+    public string Ozet => Kalan < 0 ? $"{Kapsam} · {FinansAlanlari.TL(-Kalan)} aşıldı (%{Yuzde:0.##})"
+        : $"{Kapsam} · {FinansAlanlari.TL(Kalan)} kaldı (%{Yuzde:0.##} kullanıldı)";
+}
+
+internal record BirikimSatiri(int BirikimHedefiId, string HedefAdi, decimal HedefTutar, int FinansHesabiId,
+    string HesapAdi, decimal Biriken, DateOnly? HedefTarihi, decimal Kalan, decimal Yuzde)
+{
+    public string Durum => Kalan == 0 ? "Tamamlandı" :
+        HedefTarihi < DateOnly.FromDateTime(DateTime.Today) ? "Tarih geçti" : "Sürüyor";
+    public string Ozet => $"Birikim · {HedefAdi} · %{Yuzde:0.##} · {Durum}";
+}
 
 internal static class FinansAlanlari
 {

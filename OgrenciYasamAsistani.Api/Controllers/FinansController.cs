@@ -20,7 +20,10 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         var hesaplar = await HesaplariOku();
         var ay = await FinansSorgulari.AyOzeti(db.GelirGiderIslemleri, bugun)
             .SingleOrDefaultAsync() ?? new AylikHareket(0, 0, 0);
-        return Ok(new { ToplamBakiye = hesaplar.Sum(h => h.Bakiye), ay.GunlukGider, ay.AylikGelir, ay.AylikGider });
+        var butceler = await ButceleriOku(bugun.Year, bugun.Month);
+        var birikimler = await BirikimleriOku(hesaplar);
+        return Ok(new { ToplamBakiye = hesaplar.Sum(h => h.Bakiye), ay.GunlukGider, ay.AylikGelir,
+            ay.AylikGider, Butceler = butceler, Birikimler = birikimler });
     }
 
     [HttpGet("hesaplar")]
@@ -57,6 +60,8 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         if (await db.GelirGiderIslemleri.AnyAsync(i => i.FinansHesabiId == id) ||
             await db.HesapTransferleri.AnyAsync(t => t.KaynakHesapId == id || t.HedefHesapId == id))
             return Conflict("İşlem veya transfer geçmişi olan hesap silinemez.");
+        if (await db.BirikimHedefleri.AnyAsync(h => h.FinansHesabiId == id))
+            return Conflict("Bu hesap bir birikim hedefine bağlı. Önce hedefi düzenle veya kaldır.");
         db.FinansHesaplari.Remove(hesap);
         return await DegisiklikleriKaydet();
     }
@@ -83,6 +88,9 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         if (id.HasValue && kategori.IslemTuru != istek.IslemTuru &&
             await db.GelirGiderIslemleri.AnyAsync(i => i.GelirGiderKategoriId == id))
             return Conflict("İşlem yapılan kategorinin türü değiştirilemez.");
+        if (id.HasValue && kategori.IslemTuru != istek.IslemTuru &&
+            await db.Butceler.AnyAsync(b => b.GelirGiderKategoriId == id))
+            return Conflict("Bütçesi olan kategori gelir türüne dönüştürülemez.");
         kategori.KategoriAdi = ad;
         kategori.IslemTuru = istek.IslemTuru;
         if (!id.HasValue) db.GelirGiderKategorileri.Add(kategori);
@@ -96,6 +104,8 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         if (kategori == null) return NotFound();
         if (await db.GelirGiderIslemleri.AnyAsync(i => i.GelirGiderKategoriId == id))
             return Conflict("İşlem geçmişi olan kategori silinemez.");
+        if (await db.Butceler.AnyAsync(b => b.GelirGiderKategoriId == id))
+            return Conflict("Bu kategoriye bağlı bir bütçe var. Önce bütçeyi düzenle veya kaldır.");
         db.GelirGiderKategorileri.Remove(kategori);
         return await DegisiklikleriKaydet();
     }
@@ -104,7 +114,8 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         Math.Abs(tutar) <= 9999999999999999.99m && decimal.Round(tutar, 2) == tutar;
 
     // SQL Server yeni kaydın kimliğini SaveChangesAsync tamamlandığında verir.
-    private async Task<IActionResult> DegisiklikleriKaydet(Func<int>? yeniId = null)
+    private async Task<IActionResult> DegisiklikleriKaydet(Func<int>? yeniId = null,
+        string cakismaMesaji = "Bu isimde bir hesap veya aynı türde bir kategori zaten var.")
     {
         try
         {
@@ -117,7 +128,7 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         }
         catch (DbUpdateException hata) when (hata.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            return Conflict("Bu isimde bir hesap veya aynı türde bir kategori zaten var.");
+            return Conflict(cakismaMesaji);
         }
         catch (DbUpdateException hata) when (hata.InnerException is SqlException { Number: 547 })
         {

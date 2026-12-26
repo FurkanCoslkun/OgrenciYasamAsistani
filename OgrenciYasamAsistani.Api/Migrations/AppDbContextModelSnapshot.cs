@@ -22,6 +22,74 @@ namespace OgrenciYasamAsistani.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.BirikimHedefi", b =>
+                {
+                    b.Property<int>("BirikimHedefiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BirikimHedefiId"));
+
+                    b.Property<int>("FinansHesabiId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HedefAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly?>("HedefTarihi")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("HedefTutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("BirikimHedefiId");
+
+                    b.HasIndex("FinansHesabiId")
+                        .IsUnique();
+
+                    b.ToTable("BirikimHedefleri", t =>
+                        {
+                            t.HasCheckConstraint("CK_Birikim_HedefTutar", "[HedefTutar] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Butce", b =>
+                {
+                    b.Property<int>("ButceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ButceId"));
+
+                    b.Property<int>("Ay")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GelirGiderKategoriId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("LimitTutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Yil")
+                        .HasColumnType("int");
+
+                    b.HasKey("ButceId");
+
+                    b.HasIndex("GelirGiderKategoriId");
+
+                    b.HasIndex("Yil", "Ay", "GelirGiderKategoriId")
+                        .IsUnique();
+
+                    b.ToTable("Butceler", t =>
+                        {
+                            t.HasCheckConstraint("CK_Butce_AyLimit", "[Yil] BETWEEN 1 AND 9999 AND [Ay] BETWEEN 1 AND 12 AND [LimitTutar] > 0");
+                        });
+                });
+
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaHedefi", b =>
                 {
                     b.Property<int>("CalismaHedefiId")
@@ -520,6 +588,27 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         {
                             t.HasCheckConstraint("CK_Transfer_TutarHesap", "[Tutar] > 0 AND [KaynakHesapId] <> [HedefHesapId]");
                         });
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.BirikimHedefi", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.FinansHesabi", "FinansHesabi")
+                        .WithMany()
+                        .HasForeignKey("FinansHesabiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FinansHesabi");
+                });
+
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Butce", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.GelirGiderKategori", "Kategori")
+                        .WithMany()
+                        .HasForeignKey("GelirGiderKategoriId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Kategori");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.CalismaHedefi", b =>

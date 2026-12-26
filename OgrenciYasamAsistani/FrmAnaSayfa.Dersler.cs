@@ -64,14 +64,30 @@ public partial class FrmAnaSayfa
         finansYukleme?.Cancel();
         using var istek = new CancellationTokenSource();
         finansYukleme = istek;
+        lstPlanlar.DataSource = null;
         lblFinans.Text = "Finans özeti yükleniyor…";
         try
         {
             var o = await ApiBaglantisi.Istemci.GetFromJsonAsync<FinansOzeti>("api/finans/ozet", istek.Token)
                 ?? throw new JsonException();
             if (IsDisposed || istek.IsCancellationRequested) return;
-            lblFinans.Text = $"Toplam bakiye   {FinansAlanlari.TL(o.ToplamBakiye)}     ·     Bugünkü harcama   {FinansAlanlari.TL(o.GunlukGider)}\n"
-                + $"Bu ay gelir   {FinansAlanlari.TL(o.AylikGelir)}     ·     Gider   {FinansAlanlari.TL(o.AylikGider)}";
+            lblFinans.Text = $"Toplam bakiye   {FinansAlanlari.TL(o.ToplamBakiye)}\nBugünkü harcama   {FinansAlanlari.TL(o.GunlukGider)}\n"
+                + $"Bu ay gelir   {FinansAlanlari.TL(o.AylikGelir)}\nBu ay gider   {FinansAlanlari.TL(o.AylikGider)}";
+
+            if (o.Butceler is null || o.Birikimler is null)
+            {
+                lstPlanlar.DataSource = new[] { "Bütçeleri görmek için API'yi güncelleyip yeniden başlat." };
+                return;
+            }
+            var genel = o.Butceler.FirstOrDefault(b => b.GelirGiderKategoriId == null);
+            var anaOzet = genel == null ? "Bu ay için genel bütçe belirlenmedi."
+                : (genel.Yuzde >= 80 ? "Uyarı · " : "") + genel.Ozet;
+            var satirlar = new List<string> { anaOzet };
+            satirlar.AddRange(o.Butceler.Where(b => b.GelirGiderKategoriId != null && b.Yuzde >= 80)
+                .OrderByDescending(b => b.Yuzde).Select(b => $"Uyarı · {b.Ozet}"));
+            satirlar.AddRange(o.Birikimler.Select(h => h.Ozet));
+            lstPlanlar.DataSource = satirlar;
+            lstPlanlar.SelectedIndex = -1;
         }
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {

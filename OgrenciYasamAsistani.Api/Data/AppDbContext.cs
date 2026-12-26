@@ -23,6 +23,8 @@ namespace OgrenciYasamAsistani.Api.Data
         public DbSet<GelirGiderKategori> GelirGiderKategorileri => Set<GelirGiderKategori>();
         public DbSet<GelirGiderIslemi> GelirGiderIslemleri => Set<GelirGiderIslemi>();
         public DbSet<HesapTransferi> HesapTransferleri => Set<HesapTransferi>();
+        public DbSet<Butce> Butceler => Set<Butce>();
+        public DbSet<BirikimHedefi> BirikimHedefleri => Set<BirikimHedefi>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

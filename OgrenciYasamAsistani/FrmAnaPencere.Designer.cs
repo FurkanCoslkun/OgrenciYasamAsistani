@@ -20,6 +20,8 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnKategoriler;
         private DevExpress.XtraEditors.SimpleButton btnGelirGider;
         private DevExpress.XtraEditors.SimpleButton btnTransfer;
+        private DevExpress.XtraEditors.SimpleButton btnButceler;
+        private DevExpress.XtraEditors.SimpleButton btnBirikim;
 
         private void InitializeComponent()
         {
@@ -41,6 +43,8 @@ namespace OgrenciYasamAsistani
             btnKategoriler = new DevExpress.XtraEditors.SimpleButton();
             btnGelirGider = new DevExpress.XtraEditors.SimpleButton();
             btnTransfer = new DevExpress.XtraEditors.SimpleButton();
+            btnButceler = new DevExpress.XtraEditors.SimpleButton();
+            btnBirikim = new DevExpress.XtraEditors.SimpleButton();
             pnlMenu.SuspendLayout();
             SuspendLayout();
             // Sol menü her sayfada görünür kalır.
@@ -123,7 +127,19 @@ namespace OgrenciYasamAsistani
             btnTransfer.Size = new Size(150, 34);
             btnTransfer.Text = "Hesaplar Arası Transfer";
             btnTransfer.TabIndex = 14;
+            btnButceler.Location = new Point(8, 612);
+            btnButceler.Name = "btnButceler";
+            btnButceler.Size = new Size(150, 34);
+            btnButceler.Text = "Bütçeler";
+            btnButceler.TabIndex = 15;
+            btnBirikim.Location = new Point(8, 652);
+            btnBirikim.Name = "btnBirikim";
+            btnBirikim.Size = new Size(150, 34);
+            btnBirikim.Text = "Birikim Hedefleri";
+            btnBirikim.TabIndex = 16;
             pnlMenu.AutoScroll = true;
+            pnlMenu.Controls.Add(btnButceler);
+            pnlMenu.Controls.Add(btnBirikim);
             pnlMenu.Controls.Add(btnHesaplar);
             pnlMenu.Controls.Add(btnKategoriler);
             pnlMenu.Controls.Add(btnGelirGider);
@@ -152,7 +168,7 @@ namespace OgrenciYasamAsistani
             pnlIcerik.TabIndex = 1;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1100, 640);
+            ClientSize = new Size(1100, 700);
             Controls.Add(pnlIcerik);
             Controls.Add(lblBaslik);
             Controls.Add(pnlMenu);

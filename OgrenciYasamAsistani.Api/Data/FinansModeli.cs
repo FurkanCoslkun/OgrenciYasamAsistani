@@ -23,6 +23,22 @@ internal static class FinansModeli
         kategori.HasData(giderler.Select((ad, i) => new GelirGiderKategori
             { GelirGiderKategoriId = i + 101, KategoriAdi = ad, IslemTuru = "Gider" }));
 
+        var butce = model.Entity<Butce>();
+        butce.Property(b => b.LimitTutar).HasPrecision(18, 2);
+        butce.HasOne(b => b.Kategori).WithMany().HasForeignKey(b => b.GelirGiderKategoriId)
+            .OnDelete(DeleteBehavior.Restrict);
+        // SQL Server'da NULL kategoriyi de benzersizlik kontrolüne al. Her ay tek genel bütçe olsun.
+        butce.HasIndex(b => new { b.Yil, b.Ay, b.GelirGiderKategoriId }).IsUnique().HasFilter(null);
+        butce.ToTable(t => t.HasCheckConstraint("CK_Butce_AyLimit",
+            "[Yil] BETWEEN 1 AND 9999 AND [Ay] BETWEEN 1 AND 12 AND [LimitTutar] > 0"));
+
+        var hedef = model.Entity<BirikimHedefi>();
+        hedef.Property(h => h.HedefTutar).HasPrecision(18, 2);
+        hedef.HasOne(h => h.FinansHesabi).WithMany().HasForeignKey(h => h.FinansHesabiId)
+            .OnDelete(DeleteBehavior.Restrict);
+        hedef.HasIndex(h => h.FinansHesabiId).IsUnique();
+        hedef.ToTable(t => t.HasCheckConstraint("CK_Birikim_HedefTutar", "[HedefTutar] > 0"));
+
         var islem = model.Entity<GelirGiderIslemi>();
         islem.Property(i => i.Tutar).HasPrecision(18, 2);
         islem.HasOne(i => i.FinansHesabi).WithMany().HasForeignKey(i => i.FinansHesabiId)

@@ -73,6 +73,14 @@ Kullanıcı girişi ve yetkilendirme tamamlanana kadar yalnızca örnek veriler 
 
 Boş bir örnek veritabanında banka hesabına 3.000 TL, cüzdana 500 TL açılış bakiyesi gir. Bankadan cüzdana 500 TL aktar. Bankada 2.500 TL ve cüzdanda 1.000 TL kalmalı. Toplam hâlâ 3.500 TL olmalı. Bugün bankaya 750 TL yatırım getirisi ve cüzdana 150 TL yemek gideri ekle. Ana sayfada toplam 4.100 TL, bugünkü harcama 150 TL, aylık gelir 750 TL ve gider 150 TL görünmeli.
 
+## Bütçeler ve Birikim Hedefleri
+
+**Bütçeler** ekranında ayı seçip genel bir limit veya bir gider kategorisi için limit gir. Aynı ayda her kapsam için tek limit kaydedilir. Kullanım %80'e ulaştığında çubuk turuncu, %100'e ulaştığında kırmızı olur. Ana Sayfa genel bütçede kalan tutarı, uyarıları ve birikim hedeflerini gösterir.
+
+Örneğin ayın tek harcaması 150 TL yemek gideriyse 1.000 TL genel bütçede 850 TL, 180 TL yemek bütçesinde 30 TL kalır. Yemek bütçesi uyarı verir. Toplam gider 150 TL olarak kalır.
+
+**Birikim Hedefleri** ekranında hedef adı, tutar ve hesap seç. Tarih isteğe bağlıdır. Her hesap tek bir hedefe bağlanabilir. Seçtiğin hesabın tüm bakiyesi birikime sayılır. Örneğin 2.000 TL hedefli boş hesaba 500 TL aktardığında ilerleme %25 olur. Bu transfer bütçeden düşmez. Bir hedefi silmek hesabı ve hareketlerini korur.
+
 ## Görevlerim
 
 Sol menüden **Görevlerim** ekranını aç. Tarih filtreleri API'nin çalıştığı bilgisayarın tarihini kullanır.
@@ -91,7 +99,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 13 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`) | En az 15 |
-| WinForms formu | 17 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer) | En az 15 |
+| Veri tablosu | 15 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`, `Butceler`, `BirikimHedefleri`) | En az 15 |
+| WinForms formu | 19 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

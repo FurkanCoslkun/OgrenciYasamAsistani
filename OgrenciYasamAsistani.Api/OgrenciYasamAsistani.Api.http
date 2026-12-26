@@ -9,7 +9,13 @@
 @hesapId = 1
 @kategoriId = 4
 
-### Bakiye, bugünkü gider ve aylık toplamlar
+### Seçilen ayın genel bütçesi ve kategori limitleri
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/butceler?yil=2026&ay=12
+
+### Birikim hedefleri ve güncel ilerleme
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/birikimler
+
+### Bakiye, bugünkü gider, aylık toplamlar, bütçeler ve hedefler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/ozet
 
 ### Hesaplar ve bakiyeler
