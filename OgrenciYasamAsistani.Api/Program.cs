@@ -1,6 +1,7 @@
 
 using Microsoft.EntityFrameworkCore;    // SQL Server ayarını kullanabilmek için.
 using OgrenciYasamAsistani.Api.Data;    // Yazdığımız AppDbContext sınıfına erişmek için.
+using OgrenciYasamAsistani.Api.Models;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,15 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 
+// Identity, kullanıcı bilgilerini mevcut SQL Server veritabanında tutacak.
+builder.Services.AddIdentityApiEndpoints<Kullanici>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequiredLength = 10;
+    options.Stores.MaxLengthForKeys = 128;
+}).AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddAuthorization();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -30,7 +40,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+app.UseAuthentication(); // İstekle gelen kimlik bilgisini kontrol eder.
+app.UseAuthorization();  // İstenen işlem için erişim kurallarını uygular.
 
 app.MapControllers();
 

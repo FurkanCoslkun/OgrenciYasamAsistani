@@ -14,6 +14,22 @@ dotnet tool restore
 dotnet tool run dotnet-ef database update --project .\OgrenciYasamAsistani.Api --startup-project .\OgrenciYasamAsistani.Api
 ```
 
+## Kullanıcı altyapısı
+
+`KullaniciAltyapisi` migration'ı uygulandığında `Kullanicilar` tablosu ve ona bağlı üç Identity tablosu oluşur. `KullaniciId` her kullanıcıya ait benzersiz numaradır. Aynı e-posta adresi büyük ve küçük harf farkıyla ikinci kez kaydedilemez.
+
+`AspNetUserClaims`, `AspNetUserLogins` ve `AspNetUserTokens` yardımcı tablolardır. Aşağıdaki uygulama tablosu sayısına dahil edilmediler.
+
+### Kayıt, giriş ve profil denemesi
+
+API çalışırken Visual Studio'da `OgrenciYasamAsistani.Api.http` dosyasının başındaki üç isteği sırayla gönder. Örnekler API proje klasöründeki yerel `.env` dosyasından `DENEME_SIFRE` değerini okur. Yeni bir bilgisayarda bu dosyaya `DENEME_SIFRE=` ile başlayan bir satır ekle ve eşittir işaretinden sonra sadece denemede kullanacağın bir şifre yaz. En az 10 karakter, büyük ve küçük harf, rakam ve özel karakter kullan. Şifreyi veya token'ı Git'e ekleme.
+
+1. **Kayıt ol** isteği yeni hesap için `201`, aynı e-posta tekrar kullanılırsa `409` döndürür.
+2. **Giriş yap** isteği başarılıysa `200` ve bir erişim token'ı döndürür. Hatalı girişte `401` alırsın.
+3. **Profilimi getir** isteği önceki yanıttan token'ı alır ve oturum sahibinin numarasını, adını ve e-postasını gösterir. Geçerli token olmadan `401` döner.
+
+Şu aşamada yalnızca profil isteği oturum gerektirir. Diğer veriler henüz kullanıcıya göre ayrılmadı. WinForms giriş ekranı da sonraki aşamada eklenecek. Yerel HTTP denemelerinde yalnızca örnek bilgiler kullan.
+
 ## Uygulamayı çalıştırma
 
 1. Visual Studio'da `OgrenciYasamAsistani.slnx` çözümünü aç.
@@ -99,7 +115,7 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
-| Veri tablosu | 15 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`, `Butceler`, `BirikimHedefleri`) | En az 15 |
+| Uygulama tablosu | 16 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`, `Butceler`, `BirikimHedefleri`, `Kullanicilar`) | En az 15 |
 | WinForms formu | 19 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

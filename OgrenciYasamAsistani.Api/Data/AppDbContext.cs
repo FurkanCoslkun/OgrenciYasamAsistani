@@ -1,12 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;       
-using OgrenciYasamAsistani.Api.Models;     
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Data    
 {
-    public class AppDbContext : DbContext  // DbContext'ten veritabanını sorgulama ve kaydetme özelliklerini alırız.
+    // Öğrencilerin ayrı hesapları olacak. Şimdilik farklı kullanıcı rolleri gerekmiyor.
+    public class AppDbContext : IdentityUserContext<Kullanici, int>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) // Yapıcı metot, bağlantı ayarlarını alır.
-            : base(options) // Bu ayarları üst sınıf olan DbContext'e iletir.
+            : base(options)
         {
         }
 
@@ -28,6 +30,16 @@ namespace OgrenciYasamAsistani.Api.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder); // Önce Identity'nin tablolarını ve ilişkilerini kurar.
+
+            var kullanici = modelBuilder.Entity<Kullanici>();
+            kullanici.ToTable("Kullanicilar");
+            kullanici.Property(k => k.Id).HasColumnName("KullaniciId");
+            kullanici.Property(k => k.Email).IsRequired();
+            // Identity e-postayı karşılaştırma için standart biçime dönüştürür.
+            kullanici.Property(k => k.NormalizedEmail).IsRequired();
+            kullanici.HasIndex(k => k.NormalizedEmail).IsUnique();
+
             modelBuilder.FinansTablolariniAyarla();
             modelBuilder.Entity<Donem>().HasIndex(d => d.DonemAdi).IsUnique();
             // Pasif dönem sayısı sınırsız, aktif dönem en fazla bir tane olabilir.

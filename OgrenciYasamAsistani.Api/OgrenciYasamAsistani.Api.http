@@ -8,6 +8,31 @@
 @calismaTarihi = 2026-12-25
 @hesapId = 1
 @kategoriId = 4
+@denemeEmail = ogrenci.deneme@example.com
+
+### 1. Kayıt ol (ilk seferde 201, aynı e-postayla tekrar 409)
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/kullanici/kayit
+Content-Type: application/json
+
+{
+  "adSoyad": "Deneme Öğrenci",
+  "email": "{{denemeEmail}}",
+  "sifre": "{{$dotenv DENEME_SIFRE}}"
+}
+
+### 2. Giriş yap (200)
+# @name giris
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/kullanici/giris
+Content-Type: application/json
+
+{
+  "email": "{{denemeEmail}}",
+  "sifre": "{{$dotenv DENEME_SIFRE}}"
+}
+
+### 3. Profilimi getir (200). Önce giriş isteğini çalıştır.
+GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/kullanici/profil
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Seçilen ayın genel bütçesi ve kategori limitleri
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/butceler?yil=2026&ay=12
