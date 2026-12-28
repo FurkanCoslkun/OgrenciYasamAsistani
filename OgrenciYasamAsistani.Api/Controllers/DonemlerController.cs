@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OgrenciYasamAsistani.Api.Data;
@@ -5,6 +6,7 @@ using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/donemler")]
 public class DonemlerController(AppDbContext db) : ControllerBase
@@ -43,12 +45,12 @@ public class DonemlerController(AppDbContext db) : ControllerBase
         Donem donem;
         if (id is null)
         {
-            donem = new Donem { DonemAdi = ad };
+            donem = new Donem { DonemAdi = ad, KullaniciId = db.KullaniciId };
             db.Donemler.Add(donem);
         }
         else
         {
-            var mevcut = await db.Donemler.FindAsync(id.Value);
+            var mevcut = await db.Donemler.SingleOrDefaultAsync(d => d.DonemId == id.Value);
             if (mevcut == null) return NotFound();
             donem = mevcut;
             donem.DonemAdi = ad;
@@ -68,7 +70,7 @@ public class DonemlerController(AppDbContext db) : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Sil(int id)
     {
-        var donem = await db.Donemler.FindAsync(id);
+        var donem = await db.Donemler.SingleOrDefaultAsync(d => d.DonemId == id);
         if (donem == null) return NotFound();
         if (await db.Dersler.AnyAsync(d => d.DonemId == id))
             return Conflict("Önce bu dönemdeki dersleri başka bir döneme taşı veya dönemlerini kaldır.");

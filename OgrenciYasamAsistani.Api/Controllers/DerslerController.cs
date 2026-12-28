@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OgrenciYasamAsistani.Api.Data;
 using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/dersler")] // Tarayıcıdan erişeceğimiz adres.
     public class DerslerController : ControllerBase
@@ -46,7 +48,9 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 d.DonemId == istek.DonemId && d.DersAdi == ad && d.DersId != id))
                 return Conflict("Aynı dönemde bu isimle bir ders zaten var.");
 
-            var ders = id.HasValue ? await _context.Dersler.FindAsync(id.Value) : new Ders { DersAdi = ad };
+            var ders = id.HasValue
+                ? await _context.Dersler.SingleOrDefaultAsync(d => d.DersId == id.Value)
+                : new Ders { DersAdi = ad, KullaniciId = _context.KullaniciId };
             if (ders == null) return NotFound();
             if (id.HasValue && ders.DonemId != istek.DonemId &&
                 await _context.DersProgramlari.AnyAsync(p => p.DersId == id))
@@ -62,7 +66,7 @@ namespace OgrenciYasamAsistani.Api.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DersSil(int id)
         {
-            var ders = await _context.Dersler.FindAsync(id);
+            var ders = await _context.Dersler.SingleOrDefaultAsync(d => d.DersId == id);
             if (ders == null) return NotFound();
             if (await _context.Gorevler.AnyAsync(g => g.DersId == id) ||
                 await _context.DevamsizlikKayitlari.AnyAsync(k => k.DersId == id))

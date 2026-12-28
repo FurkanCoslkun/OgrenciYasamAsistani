@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/calismalar")]
 public class CalismalarController(AppDbContext db) : ControllerBase

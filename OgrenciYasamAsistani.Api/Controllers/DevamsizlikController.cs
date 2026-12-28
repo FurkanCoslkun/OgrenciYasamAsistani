@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OgrenciYasamAsistani.Api.Data;
@@ -5,6 +6,7 @@ using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/devamsizlik")]
 public class DevamsizlikController(AppDbContext db) : ControllerBase

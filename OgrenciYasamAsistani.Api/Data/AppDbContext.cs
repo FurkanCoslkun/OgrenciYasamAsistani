@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;       
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using System.Security.Claims;
 using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Data    
@@ -7,10 +8,17 @@ namespace OgrenciYasamAsistani.Api.Data
     // Öğrencilerin ayrı hesapları olacak. Şimdilik farklı kullanıcı rolleri gerekmiyor.
     public class AppDbContext : IdentityUserContext<Kullanici, int>
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) // Yapıcı metot, bağlantı ayarlarını alır.
+        private readonly IHttpContextAccessor _http;
+
+        public AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAccessor http)
             : base(options)
         {
+            _http = http;
         }
+
+        // İstemcinin gönderdiği numarayı kullanmayız. Kimliği doğrulanmış oturum belirleyicidir.
+        public int KullaniciId => int.TryParse(_http.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier),
+            out var id) && id > 0 ? id : throw new InvalidOperationException("Kullanıcı oturumu bulunamadı.");
 
         public DbSet<Ders> Dersler => Set<Ders>(); // Ders kayıtlarını sorgulamak ve eklemek için kullanacağımız özellik.
         public DbSet<Gorev> Gorevler => Set<Gorev>();
@@ -41,10 +49,35 @@ namespace OgrenciYasamAsistani.Api.Data
             kullanici.HasIndex(k => k.NormalizedEmail).IsUnique();
 
             modelBuilder.FinansTablolariniAyarla();
-            modelBuilder.Entity<Donem>().HasIndex(d => d.DonemAdi).IsUnique();
-            // Pasif dönem sayısı sınırsız, aktif dönem en fazla bir tane olabilir.
-            modelBuilder.Entity<Donem>().HasIndex(d => d.AktifMi)
-                .IsUnique().HasFilter("[AktifMi] = 1");
+            var donem = modelBuilder.Entity<Donem>();
+            donem.HasOne<Kullanici>().WithMany().HasForeignKey(d => d.KullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
+            donem.HasIndex(d => new { d.KullaniciId, d.DonemAdi }).IsUnique();
+            // Her öğrencinin kendi aktif dönemi olabilir.
+            donem.HasIndex(d => d.KullaniciId).IsUnique().HasFilter("[AktifMi] = 1");
+            donem.HasQueryFilter(d => d.KullaniciId == KullaniciId);
+
+            var ders = modelBuilder.Entity<Ders>();
+            ders.HasOne<Kullanici>().WithMany().HasForeignKey(d => d.KullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
+            // Ders ile dönem aynı öğrenciye ait olmalı. Dönem seçimi isteğe bağlıdır.
+            ders.HasOne(d => d.Donem).WithMany()
+                .HasForeignKey(d => new { d.DonemId, d.KullaniciId })
+                .HasPrincipalKey(d => new { d.DonemId, d.KullaniciId })
+                .OnDelete(DeleteBehavior.Restrict);
+            ders.HasQueryFilter(d => d.KullaniciId == KullaniciId);
+
+            // Dersle ilişkili kayıtlar için aynı kullanıcı numarasını tekrar saklamayız.
+            modelBuilder.Entity<DersProgrami>().HasQueryFilter(p => p.Ders.KullaniciId == KullaniciId);
+            modelBuilder.Entity<DersKaynagi>().HasQueryFilter(k => k.Ders.KullaniciId == KullaniciId);
+            modelBuilder.Entity<DevamsizlikKaydi>().HasQueryFilter(k => k.Ders.KullaniciId == KullaniciId);
+            modelBuilder.Entity<CalismaKaydi>().HasQueryFilter(k => k.Ders.KullaniciId == KullaniciId);
+            modelBuilder.Entity<CalismaHedefi>().HasQueryFilter(h => h.Ders.KullaniciId == KullaniciId);
+
+            // Bu aşamada yalnızca derse bağlanan görevlerin sahibi belli.
+            modelBuilder.Entity<Gorev>().HasQueryFilter(g => g.DersId == null || g.Ders!.KullaniciId == KullaniciId);
+            modelBuilder.Entity<GorevTarihi>().HasQueryFilter(t =>
+                t.Gorev.DersId == null || t.Gorev.Ders!.KullaniciId == KullaniciId);
 
             var calisma = modelBuilder.Entity<CalismaKaydi>();
             calisma.HasOne(k => k.Ders).WithMany().HasForeignKey(k => k.DersId)

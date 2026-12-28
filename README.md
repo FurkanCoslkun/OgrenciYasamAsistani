@@ -28,13 +28,19 @@ API çalışırken Visual Studio'da `OgrenciYasamAsistani.Api.http` dosyasının
 2. **Giriş yap** isteği başarılıysa `200` ve bir erişim token'ı döndürür. Hatalı girişte `401` alırsın.
 3. **Profilimi getir** isteği önceki yanıttan token'ı alır ve oturum sahibinin numarasını, adını ve e-postasını gösterir. Geçerli token olmadan `401` döner.
 
-Şu aşamada yalnızca profil isteği oturum gerektirir. Diğer veriler henüz kullanıcıya göre ayrılmadı. WinForms giriş ekranı da sonraki aşamada eklenecek. Yerel HTTP denemelerinde yalnızca örnek bilgiler kullan.
+### Dönem ve ders sahipliği
+
+`DersVeDonemSahipligi` migration'ı eski dönem ve dersleri `ogrenci.deneme@example.com` hesabına bağlar. Mevcut örnek kayıtlar varsa bu hesap bulunamadığında güncelleme durur. Boş kurulum için önceden hesap açmak gerekmez.
+
+Her öğrencinin kendi dönemleri ve dersleri vardır. Ders programı, kaynaklar, devamsızlık, çalışma kayıtları, çalışma hedefleri ve derse bağlı görevler ilgili ders üzerinden filtrelenir. Bu ekranların API istekleri için önce giriş yap. **Derse bağlı olmayan görevler ve finans verileri hâlâ ortak.** Yerel HTTP denemelerinde yalnızca örnek bilgiler kullan.
+
+İki hesapla denemek için ilk hesapta bir dönem aç, aktif yap ve ders ekle. Uygulamayı kapatıp yeniden açarak ikinci bir hesap oluştur. Bu hesapta ilk öğrencinin dersleri görünmemeli. İkinci öğrenci aynı adla dönem açıp aktif yapabilmeli. İlk hesaba geri döndüğünde ilk öğrencinin aktif dönemi ve dersleri korunmalı.
 
 ## Uygulamayı çalıştırma
 
 1. Visual Studio'da `OgrenciYasamAsistani.slnx` çözümünü aç.
 2. Çözüm klasöründeki terminalde `dotnet run --project .\OgrenciYasamAsistani.Api --launch-profile http` komutuyla API'yi başlat.
-3. Başlangıç projesi olarak `OgrenciYasamAsistani` seçiliyken `Ctrl+F5` ile ana pencereyi aç.
+3. Başlangıç projesi olarak `OgrenciYasamAsistani` seçiliyken `Ctrl+F5` ile giriş penceresini aç. Hesabın yoksa **Kayıt ol** seçeneğini kullan. Mevcut deneme hesabı için API klasöründeki yerel `.env` dosyasında `DENEME_SIFRE=` sonrasındaki değeri kullan. Oturum süresi dolarsa uygulamayı kapatıp tekrar giriş yap.
 4. Sol menüdeki **Takvim** düğmesine bas. Bir günü seçmek için tıkla. Seçime ayrı bir gün eklemek için Ctrl tuşunu basılı tutarak o güne tıkla.
    Sağdaki listede başlıkta yazan günün görevlerini ve tamamlanma durumlarını görebilirsin. **Yenile** ile listeyi tekrar yükleyebilirsin.
    Takvimde turuncu günlerde bekleyen görev vardır. Yeşil günlerde tüm görevler tamamlanmıştır. Seçili günler mavi görünür.
@@ -116,6 +122,6 @@ Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
 | Uygulama tablosu | 16 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`, `Butceler`, `BirikimHedefleri`, `Kullanicilar`) | En az 15 |
-| WinForms formu | 19 (ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri) | En az 15 |
+| WinForms formu | 20 (giriş ve kayıt, ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

@@ -5,6 +5,8 @@ namespace OgrenciYasamAsistani.Api.Models
     public class Ders
     {
         public int DersId { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int KullaniciId { get; set; } // Dönem seçilmemiş dersin de sahibi vardır.
 
         [MaxLength(100)]
         public required string DersAdi { get; set; }

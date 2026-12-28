@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddHttpContextAccessor(); // EF sorguları, isteği yapan öğrenciyi oturumdan öğrenir.
 
 // JSON dosyasındaki DefaultConnection değerini okur.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

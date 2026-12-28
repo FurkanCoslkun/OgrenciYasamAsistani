@@ -11,7 +11,12 @@ namespace OgrenciYasamAsistani
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new FrmAnaPencere()); // Uygulama sol menülü ana pencereyle başlar.
+            // Giriş penceresi kapatılırsa ana sayfa açılmadan uygulama sonlanır.
+            using (var giris = new FrmGiris())
+            {
+                if (giris.ShowDialog() != DialogResult.OK) return;
+            }
+            Application.Run(new FrmAnaPencere());
         }
     }
 }

@@ -232,9 +232,14 @@ namespace OgrenciYasamAsistani.Api.Migrations
                     b.Property<int?>("DonemId")
                         .HasColumnType("int");
 
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
                     b.HasKey("DersId");
 
-                    b.HasIndex("DonemId");
+                    b.HasIndex("KullaniciId");
+
+                    b.HasIndex("DonemId", "KullaniciId");
 
                     b.ToTable("Dersler", t =>
                         {
@@ -354,13 +359,16 @@ namespace OgrenciYasamAsistani.Api.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<int>("KullaniciId")
+                        .HasColumnType("int");
+
                     b.HasKey("DonemId");
 
-                    b.HasIndex("AktifMi")
+                    b.HasIndex("KullaniciId")
                         .IsUnique()
                         .HasFilter("[AktifMi] = 1");
 
-                    b.HasIndex("DonemAdi")
+                    b.HasIndex("KullaniciId", "DonemAdi")
                         .IsUnique();
 
                     b.ToTable("Donemler");
@@ -807,9 +815,17 @@ namespace OgrenciYasamAsistani.Api.Migrations
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Ders", b =>
                 {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Kullanici", null)
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("OgrenciYasamAsistani.Api.Models.Donem", "Donem")
                         .WithMany()
-                        .HasForeignKey("DonemId");
+                        .HasForeignKey("DonemId", "KullaniciId")
+                        .HasPrincipalKey("DonemId", "KullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Donem");
                 });
@@ -847,6 +863,15 @@ namespace OgrenciYasamAsistani.Api.Migrations
                     b.Navigation("Ders");
                 });
 
+            modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.Donem", b =>
+                {
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Kullanici", null)
+                        .WithMany()
+                        .HasForeignKey("KullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.GelirGiderIslemi", b =>
                 {
                     b.HasOne("OgrenciYasamAsistani.Api.Models.FinansHesabi", "FinansHesabi")
@@ -877,11 +902,13 @@ namespace OgrenciYasamAsistani.Api.Migrations
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.GorevTarihi", b =>
                 {
-                    b.HasOne("OgrenciYasamAsistani.Api.Models.Gorev", null)
+                    b.HasOne("OgrenciYasamAsistani.Api.Models.Gorev", "Gorev")
                         .WithMany("Tarihler")
                         .HasForeignKey("GorevId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Gorev");
                 });
 
             modelBuilder.Entity("OgrenciYasamAsistani.Api.Models.HesapTransferi", b =>

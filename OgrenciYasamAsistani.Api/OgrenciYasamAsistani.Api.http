@@ -57,12 +57,15 @@ GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/transferler?hesapId={{he
 
 ### Çalışma geçmişi için dersId değerini mevcut bir dersle eşleştir.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar?dersId={{dersId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Seçilen günün ve o günün bulunduğu haftanın ders bazında özeti
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar/haftalik?tarih={{calismaTarihi}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Seçilen ders için bir saatlik hedef ekler. Aynı hafta için yalnızca bir kere gönder.
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar/hedefler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -73,6 +76,7 @@ Content-Type: application/json
 
 ### Yarım saatlik çalışma ekler. Her gönderimde yeni kayıt oluşur.
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -83,12 +87,15 @@ Content-Type: application/json
 
 ### Aşağıdaki örnekler için dersId ve donemId değerlerini mevcut kayıtlarına göre ayarla.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami?donemId={{donemId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Aktif dönem seçimi
 PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler/{{donemId}}/aktif
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Pazartesi (1), salı (2), ... cumartesi (6), pazar (0)
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -101,9 +108,11 @@ Content-Type: application/json
 
 ### Aktif dönemde pazartesi
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersprogrami/gunluk?tarih=2026-12-21
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Derse not ekle
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/derskaynaklari
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -115,12 +124,15 @@ Content-Type: application/json
 
 ### Ders kaynakları
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/derskaynaklari?dersId={{dersId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Dönemler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Dönem ekle
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/donemler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -129,15 +141,19 @@ Content-Type: application/json
 
 ### Dersler ve limitleri
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Devamsızlık özetleri
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik/ozet
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Geçmişi görmek istediğin dersin kimliğini yukarıdaki dersId alanına yaz.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik?dersId={{dersId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Devamsızlık ekle
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/devamsizlik
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -153,6 +169,7 @@ Accept: application/json
 
 ###
 POST http://localhost:5246/api/dersler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -161,6 +178,7 @@ Content-Type: application/json
 
 ###
 POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -171,26 +189,32 @@ Content-Type: application/json
 ###
 # Görevlerim filtreleri. Ders bağlantısı olmayan satırlarda dersAdi null gelir.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=gecikenler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ###
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=bugun
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ###
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/liste?filtre=yaklasanlar
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ###
 # Haftayı listele. Yukarıdaki gorevTarihiId için istediğin günün kimliğini kullan.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/haftalik?pazartesi=2026-12-14
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Accept: application/json
 
 ###
 # Takvimde görev bulunan günlerin toplam ve tamamlanan görev sayılarını getir.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/takvim-ozeti?baslangic=2026-12-01&bitis=2026-12-31
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Accept: application/json
 
 ###
 # Haftalık listeden görevin gorevId değerini seç. Başlık tüm günlerde değişir.
 PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/{{gorevId}}/baslik
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -200,6 +224,7 @@ Content-Type: application/json
 ###
 # Seçilen günün görevini tamamla.
 PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{gorevTarihiId}}/durum
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -209,6 +234,7 @@ Content-Type: application/json
 ###
 # Aynı günün görevini tekrar bekleyen duruma getir.
 PUT {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{gorevTarihiId}}/durum
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -219,8 +245,10 @@ Content-Type: application/json
 # Haftalık listeden silmek istediğin günün gorevTarihiId değerini bul.
 # Yukarıdaki silinecekGorevTarihiId değerini değiştir. Bu istek o günü kalıcı olarak siler.
 DELETE {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/tarihler/{{silinecekGorevTarihiId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ###
 # Dikkat! Bu istek görevi tüm tarihlerden kalıcı olarak siler.
 # Yukarıdaki silinecekGorevId alanına haftalık listeden aldığın gorevId değerini yaz.
 DELETE {{OgrenciYasamAsistani.Api_HostAddress}}/api/gorevler/{{silinecekGorevId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}

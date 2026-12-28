@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OgrenciYasamAsistani.Api.Data;
@@ -6,6 +7,7 @@ using System.Data;
 
 namespace OgrenciYasamAsistani.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/dersprogrami")]
 public class DersProgramiController(AppDbContext db) : ControllerBase
