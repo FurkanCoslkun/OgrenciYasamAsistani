@@ -130,11 +130,17 @@ Geciken veya yaklaşan bir görevi tamamladığında ilgili satır bu listeden �
 
 Ders ekranı, ASP.NET Core Web API üzerinden dersleri SQL Server'a kaydeder ve listeler. Görevin başlığı ve isteğe bağlı `DersId` değeri bir kez saklanır. Kişisel görevlerde `DersId` alanı `NULL` kalır. Her seçilen gün için ayrı bir tarih kaydı tutulur. Tüm ekranlar aynı kayıtları kullanır.
 
+## Rapor paylaşımı
+
+Raporlar ekranında haftalık plan, çalışma, devamsızlık, bütçe veya birikim raporu oluştur. **E-posta ile paylaş** düğmesi, önizlemedeki raporu PDF olarak ekler. Alıcıyı, konuyu ve mesajı kontrol ettikten sonra **Gönder** düğmesine basıp alıcıyı onayla.
+
+Gönderim için Gmail adresi ve iki adımlı doğrulama açık olan bir Google hesabında oluşturulan [uygulama şifresi](https://myaccount.google.com/apppasswords) gerekir. Bu seçenek bazı hesaplarda kapalı olabilir. Normal hesap parolanı kullanma. Şifreyi koda veya ayar dosyalarına ekleme. Masaüstü uygulaması PDF'yi bellekte hazırlar ve doğrudan Gmail'e gönderir. Gönderim bilgileri proje veritabanına kaydedilmez.
+
 ## İlerleme
 
 | Ölçü | Mevcut | Nihai hedef |
 | --- | ---: | ---: |
 | Uygulama tablosu | 16 (`Dersler`, `Gorevler`, `GorevTarihleri`, `Donemler`, `DevamsizlikKayitlari`, `DersProgramlari`, `DersKaynaklari`, `CalismaKayitlari`, `CalismaHedefleri`, `FinansHesaplari`, `GelirGiderKategorileri`, `GelirGiderIslemleri`, `HesapTransferleri`, `Butceler`, `BirikimHedefleri`, `Kullanicilar`) | En az 15 |
-| WinForms formu | 20 (giriş ve kayıt, ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri) | En az 15 |
+| WinForms formu | 22 (giriş ve kayıt, ana pencere, ana sayfa, ders ekranı, görev takvimi, haftalık plan, görev silme, Görevlerim, Dönemler, Devamsızlık, Ders Programı, Ders Kaynakları, Çalışma Takibi, Çalışma Hedefleri, Hesaplarım, Kategoriler, Gelir ve Gider, Hesaplar Arası Transfer, Bütçeler, Birikim Hedefleri, Raporlar, Rapor paylaşımı) | En az 15 |
 
 Sol menüdeki sayfalar aynı pencerenin içerik alanında açılır. Sayfa değiştirirken girilen bilgiler korunur. Ana Sayfa bugünkü görevleri ve kaçının tamamlandığını gösterir. Takvimden Ana Sayfa’ya veya Haftalık Plan’a dönünce ilgili liste yenilenir. Haftalık Plan’da **Yenile** düğmesi de kullanılabilir.

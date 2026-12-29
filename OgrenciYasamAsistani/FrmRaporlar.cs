@@ -2,6 +2,7 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraPrinting.Preview;
 using DevExpress.XtraReports.UI;
 using System.Globalization;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -14,6 +15,7 @@ public sealed class FrmRaporlar : Form
     private readonly SimpleButton olustur = new() { Text = "Rapor oluştur", Width = 115 };
     private readonly SimpleButton pdf = new() { Text = "PDF kaydet", Width = 105, Enabled = false };
     private readonly SimpleButton yazdir = new() { Text = "Yazdır", Width = 80, Enabled = false };
+    private readonly SimpleButton eposta = new() { Text = "E-posta ile paylaş", Width = 132, Enabled = false };
     private readonly LabelControl bilgi = new() { AutoSizeMode = LabelAutoSizeMode.None, Dock = DockStyle.Top, Height = 34 };
     private readonly DocumentViewer onizleme = new() { Dock = DockStyle.Fill };
     private enum RaporTuru { Plan, Calisma, Devamsizlik, Butce, Birikim }
@@ -37,7 +39,7 @@ public sealed class FrmRaporlar : Form
         tarih.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
         tarih.Properties.MaxValue = new DateTime(9999, 12, 26);
         var araclar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
-        araclar.Controls.AddRange(new Control[] { tur, tarih, olustur, pdf, yazdir });
+        araclar.Controls.AddRange(new Control[] { tur, tarih, olustur, pdf, yazdir, eposta });
         Controls.Add(onizleme);
         Controls.Add(bilgi);
         Controls.Add(araclar);
@@ -48,6 +50,7 @@ public sealed class FrmRaporlar : Form
         olustur.Click += async (_, _) => await OlusturAsync();
         pdf.Click += (_, _) => CiktiAl(true);
         yazdir.Click += (_, _) => CiktiAl(false);
+        eposta.Click += (_, _) => RaporPaylas();
         Disposed += (_, _) => { yukleme?.Cancel(); rapor?.Dispose(); };
         SecimiGoster();
     }
@@ -59,7 +62,7 @@ public sealed class FrmRaporlar : Form
         onizleme.DocumentSource = null;
         rapor?.Dispose();
         rapor = null;
-        pdf.Enabled = yazdir.Enabled = false;
+        pdf.Enabled = yazdir.Enabled = eposta.Enabled = false;
         var gun = DateOnly.FromDateTime(tarih.DateTime);
         pazartesi = gun.AddDays(-(((int)gun.DayOfWeek + 6) % 7));
         tarih.Visible = Secim is RaporTuru.Plan or RaporTuru.Calisma or RaporTuru.Butce;
@@ -126,7 +129,7 @@ public sealed class FrmRaporlar : Form
             dosyaAdi = sonuc.Dosya;
             rapor.CreateDocument();
             onizleme.DocumentSource = rapor;
-            pdf.Enabled = yazdir.Enabled = true;
+            pdf.Enabled = yazdir.Enabled = eposta.Enabled = true;
             bilgi.Text = $"{donem}    •    {sonuc.Bilgi}";
         }
         catch (OperationCanceledException) when (istek.IsCancellationRequested) { }
@@ -146,6 +149,25 @@ public sealed class FrmRaporlar : Form
         {
             yukleme = null;
             if (!IsDisposed) tur.Enabled = olustur.Enabled = tarih.Enabled = true;
+        }
+    }
+
+    private void RaporPaylas()
+    {
+        if (rapor == null) return;
+        try
+        {
+            // Önizlemedeki raporu kullanırız. Diskte geçici bir PDF bırakmayız.
+            using var pdfAkisi = new MemoryStream();
+            rapor.ExportToPdf(pdfAkisi);
+            using var pencere = new FrmRaporPaylas(tur.Text + " – " + donem, dosyaAdi + ".pdf", pdfAkisi.ToArray());
+            if (pencere.ShowDialog(this) == DialogResult.OK)
+                bilgi.Text = "E-posta gönderim için kabul edildi.";
+        }
+        catch (Exception)
+        {
+            XtraMessageBox.Show(this, "Paylaşım hazırlanamadı. Raporu yeniden oluşturup tekrar dene.",
+                "Rapor paylaşımı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
