@@ -16,7 +16,12 @@ public sealed class FrmRaporlar : Form
     private readonly SimpleButton yazdir = new() { Text = "Yazdır", Width = 80, Enabled = false };
     private readonly LabelControl bilgi = new() { AutoSizeMode = LabelAutoSizeMode.None, Dock = DockStyle.Top, Height = 34 };
     private readonly DocumentViewer onizleme = new() { Dock = DockStyle.Fill };
-    private HaftalikPlanRaporu? rapor;
+    private enum RaporTuru { Plan, Calisma, Devamsizlik, Butce, Birikim }
+    private readonly ComboBoxEdit tur = new() { Width = 168 };
+    private RaporTuru Secim => (RaporTuru)tur.SelectedIndex;
+    private XtraReport? rapor;
+    private string donem = "";
+    private string dosyaAdi = "";
     private CancellationTokenSource? yukleme;
     private DateOnly pazartesi;
 
@@ -24,9 +29,10 @@ public sealed class FrmRaporlar : Form
     {
         Text = "Raporlar";
         Padding = new Padding(16);
-        var tur = new ComboBoxEdit { Width = 150 };
         tur.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-        tur.Properties.Items.Add("Haftalık plan");
+        tur.Properties.Items.AddRange(new[] {
+            "Haftalık plan", "Haftalık çalışma", "Devamsızlık", "Aylık bütçe", "Birikim hedefleri"
+        });
         tur.SelectedIndex = 0;
         tarih.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
         tarih.Properties.MaxValue = new DateTime(9999, 12, 26);
@@ -36,16 +42,17 @@ public sealed class FrmRaporlar : Form
         Controls.Add(bilgi);
         Controls.Add(araclar);
 
-        tarih.EditValueChanged += (_, _) => HaftayiGoster();
-        VisibleChanged += (_, _) => HaftayiGoster();
+        tur.SelectedIndexChanged += (_, _) => SecimiGoster();
+        tarih.EditValueChanged += (_, _) => SecimiGoster();
+        VisibleChanged += (_, _) => SecimiGoster();
         olustur.Click += async (_, _) => await OlusturAsync();
         pdf.Click += (_, _) => CiktiAl(true);
         yazdir.Click += (_, _) => CiktiAl(false);
         Disposed += (_, _) => { yukleme?.Cancel(); rapor?.Dispose(); };
-        HaftayiGoster();
+        SecimiGoster();
     }
 
-    private void HaftayiGoster()
+    private void SecimiGoster()
     {
         // Hafta veya sayfa değişince eski çıktının kullanılmasını önleriz.
         yukleme?.Cancel();
@@ -55,30 +62,72 @@ public sealed class FrmRaporlar : Form
         pdf.Enabled = yazdir.Enabled = false;
         var gun = DateOnly.FromDateTime(tarih.DateTime);
         pazartesi = gun.AddDays(-(((int)gun.DayOfWeek + 6) % 7));
-        bilgi.Text = $"{pazartesi:dd.MM.yyyy} – {pazartesi.AddDays(6):dd.MM.yyyy}    •    Haftadan bir gün seçip raporu oluştur.";
+        tarih.Visible = Secim is RaporTuru.Plan or RaporTuru.Calisma or RaporTuru.Butce;
+        donem = Secim switch
+        {
+            RaporTuru.Butce => gun.ToString("MMMM yyyy", RaporIcerikleri.Turkce),
+            RaporTuru.Devamsizlik or RaporTuru.Birikim => $"Güncel durum • {DateTime.Today:dd.MM.yyyy}",
+            _ => $"{pazartesi:dd.MM.yyyy} – {pazartesi.AddDays(6):dd.MM.yyyy}"
+        };
+        bilgi.Text = donem + "    •    Önizleme için Rapor oluştur düğmesine bas.";
+    }
+
+    // Tüm raporlar giriş yapan öğrencinin API oturumunu kullanır.
+    private static async Task<List<T>> Oku<T>(string adres, CancellationToken iptal) =>
+        await ApiBaglantisi.Istemci.GetFromJsonAsync<List<T>>(adres, iptal) ?? throw new JsonException();
+
+    private async Task<(XtraReport Rapor, string Dosya, string Bilgi)> HazirlaAsync(CancellationToken iptal)
+    {
+        var gun = tarih.DateTime;
+        switch (Secim)
+        {
+            case RaporTuru.Plan:
+                var hafta = pazartesi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                var liste = await Oku<HaftalikGorevSatiri>($"api/gorevler/haftalik?pazartesi={hafta}", iptal);
+                return (new HaftalikPlanRaporu(pazartesi, liste), $"Haftalik-Plan-{hafta}",
+                    liste.Count == 0 ? "Bu hafta için görev yok." : $"{liste.Count} görev tarihi listelendi.");
+            case RaporTuru.Calisma:
+                var calisma = await Oku<HaftalikCalisma>(CalismaOzeti.Adres(gun), iptal);
+                return (RaporIcerikleri.Calisma(calisma, donem), $"Calisma-{pazartesi:yyyy-MM-dd}", $"{calisma.Count} ders");
+            case RaporTuru.Devamsizlik:
+                var dersler = await Oku<DevamsizlikOzeti>("api/devamsizlik/ozet", iptal);
+                return (RaporIcerikleri.Devamsizlik(dersler, donem), $"Devamsizlik-{DateTime.Today:yyyy-MM-dd}", $"{dersler.Count} ders");
+            case RaporTuru.Butce:
+                var ilk = new DateTime(gun.Year, gun.Month, 1);
+                var son = ilk.AddDays(DateTime.DaysInMonth(gun.Year, gun.Month) - 1);
+                var butceler = await Oku<ButceSatiri>($"api/finans/butceler?yil={gun.Year}&ay={gun.Month}", iptal);
+                var islemler = await Oku<IslemSatiri>(FormattableString.Invariant(
+                    $"api/finans/islemler?baslangic={ilk:yyyy-MM-dd}&bitis={son:yyyy-MM-dd}"), iptal);
+                return (RaporIcerikleri.Butce(butceler, islemler, donem), $"Butce-{gun:yyyy-MM}", $"{butceler.Count} bütçe");
+            case RaporTuru.Birikim:
+                var hedefler = await Oku<BirikimSatiri>("api/finans/birikimler", iptal);
+                return (RaporIcerikleri.Birikim(hedefler, donem), $"Birikim-{DateTime.Today:yyyy-MM-dd}", $"{hedefler.Count} hedef");
+            default:
+                throw new InvalidOperationException("Rapor türü seçilmedi.");
+        }
     }
 
     private async Task OlusturAsync()
     {
-        HaftayiGoster();
+        SecimiGoster();
         using var istek = new CancellationTokenSource();
         yukleme = istek;
-        olustur.Enabled = tarih.Enabled = false;
-        bilgi.Text = "Haftalık plan yükleniyor…";
+        tur.Enabled = olustur.Enabled = tarih.Enabled = false;
+        bilgi.Text = "Rapor yükleniyor…";
         try
         {
-            // Haftalık plan ekranıyla aynı oturumu ve aynı kayıtları kullanırız.
-            string gun = pazartesi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            var liste = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikGorevSatiri>>(
-                $"api/gorevler/haftalik?pazartesi={gun}", istek.Token);
-            if (istek.IsCancellationRequested) return;
-            if (liste == null) throw new JsonException();
-            rapor = new HaftalikPlanRaporu(pazartesi, liste);
+            var sonuc = await HazirlaAsync(istek.Token);
+            if (istek.IsCancellationRequested)
+            {
+                sonuc.Rapor.Dispose();
+                return;
+            }
+            rapor = sonuc.Rapor;
+            dosyaAdi = sonuc.Dosya;
             rapor.CreateDocument();
             onizleme.DocumentSource = rapor;
             pdf.Enabled = yazdir.Enabled = true;
-            bilgi.Text = $"{pazartesi:dd.MM.yyyy} – {pazartesi.AddDays(6):dd.MM.yyyy}    •    " +
-                (liste.Count == 0 ? "Bu hafta için görev yok." : $"{liste.Count} görev tarihi listelendi.");
+            bilgi.Text = $"{donem}    •    {sonuc.Bilgi}";
         }
         catch (OperationCanceledException) when (istek.IsCancellationRequested) { }
         catch (HttpRequestException hata) when (hata.StatusCode == System.Net.HttpStatusCode.Unauthorized)
@@ -87,7 +136,7 @@ public sealed class FrmRaporlar : Form
         }
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
-            bilgi.Text = "Haftalık plan alınamadı. API bağlantısını kontrol edip tekrar dene.";
+            bilgi.Text = "Rapor verileri alınamadı. API bağlantısını kontrol edip tekrar dene.";
         }
         catch (Exception hata)
         {
@@ -96,7 +145,7 @@ public sealed class FrmRaporlar : Form
         finally
         {
             yukleme = null;
-            if (!IsDisposed) olustur.Enabled = tarih.Enabled = true;
+            if (!IsDisposed) tur.Enabled = olustur.Enabled = tarih.Enabled = true;
         }
     }
 
@@ -112,7 +161,7 @@ public sealed class FrmRaporlar : Form
                 return;
             }
             using var dosya = new SaveFileDialog {
-                Filter = "PDF belgesi (*.pdf)|*.pdf", FileName = $"Haftalik-Plan-{pazartesi:yyyy-MM-dd}.pdf"
+                Filter = "PDF belgesi (*.pdf)|*.pdf", FileName = dosyaAdi + ".pdf"
             };
             if (dosya.ShowDialog(this) != DialogResult.OK) return;
             rapor.ExportToPdf(dosya.FileName);
