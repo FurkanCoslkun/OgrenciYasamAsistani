@@ -6,8 +6,9 @@ namespace OgrenciYasamAsistani;
 
 internal record HesapSatiri(int FinansHesabiId, string HesapAdi, string HesapTuru,
     decimal BaslangicBakiyesi, decimal Gelir, decimal Gider, decimal GelenTransfer, decimal GidenTransfer, decimal Bakiye);
-internal record KategoriSatiri(int GelirGiderKategoriId, string KategoriAdi, string IslemTuru)
+internal record KategoriSatiri(int GelirGiderKategoriId, string KategoriAdi, string IslemTuru, bool Hazir = false)
 {
+    public string Kapsam => Hazir ? "Hazır" : "Kişisel";
     public string Secenek => $"{IslemTuru} · {KategoriAdi}";
 }
 internal record IslemSatiri(int GelirGiderIslemiId, int FinansHesabiId, string HesapAdi, int GelirGiderKategoriId,

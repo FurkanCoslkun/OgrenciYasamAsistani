@@ -32,9 +32,22 @@ API çalışırken Visual Studio'da `OgrenciYasamAsistani.Api.http` dosyasının
 
 `DersVeDonemSahipligi` migration'ı eski dönem ve dersleri `ogrenci.deneme@example.com` hesabına bağlar. Mevcut örnek kayıtlar varsa bu hesap bulunamadığında güncelleme durur. Boş kurulum için önceden hesap açmak gerekmez.
 
-Her öğrencinin kendi dönemleri ve dersleri vardır. Ders programı, kaynaklar, devamsızlık, çalışma kayıtları, çalışma hedefleri ve derse bağlı görevler ilgili ders üzerinden filtrelenir. Bu ekranların API istekleri için önce giriş yap. **Derse bağlı olmayan görevler ve finans verileri hâlâ ortak.** Yerel HTTP denemelerinde yalnızca örnek bilgiler kullan.
+Her öğrencinin kendi dönemleri ve dersleri vardır. Ders programı, kaynaklar, devamsızlık, çalışma kayıtları ve çalışma hedefleri ilgili ders üzerinden filtrelenir. Bu ekranların API istekleri için önce giriş yap. Yerel HTTP denemelerinde yalnızca örnek bilgiler kullan.
 
 İki hesapla denemek için ilk hesapta bir dönem aç, aktif yap ve ders ekle. Uygulamayı kapatıp yeniden açarak ikinci bir hesap oluştur. Bu hesapta ilk öğrencinin dersleri görünmemeli. İkinci öğrenci aynı adla dönem açıp aktif yapabilmeli. İlk hesaba geri döndüğünde ilk öğrencinin aktif dönemi ve dersleri korunmalı.
+
+### Görev ve finans kayıtlarının sahipliği
+
+`GorevVeFinansSahipligi` güncellemesi derse bağlı görevleri dersin sahibine atar. Önceden ortak olan ders dışı görevleri, finans hesaplarını, özel kategorileri ve bütçeleri `ogrenci.deneme@example.com` hesabına bağlar. Bu kayıtlar varsa ve deneme hesabı bulunamazsa işlem durur. Güncellemeden önce örnek verilerin bu hesaba ait olduğunu kontrol et.
+
+Yeni görevlerin sahibi oturumdan belirlenir. Her tarih, bağlı olduğu görev üzerinden aynı kullanıcıya aittir. Gelir, gider ve birikim kayıtlarının sahibi finans hesabından belirlenir. Transferin iki hesabı da aynı kullanıcıya ait olmalıdır. Hazır kategoriler herkesin kullanımına açıktır. Yalnızca kendi eklediğin kişisel kategorileri düzenleyebilir ve silebilirsin.
+
+İki hesapla kontrol etmek için aşağıdaki adımları izle.
+
+1. İlk hesapta iki güne ders seçmeden görev ekle. Bir günü tamamla. Haftalık planda diğer gün beklemede kalmalı.
+2. Bir nakit hesap, kişisel gider kategorisi ve aylık genel bütçe oluştur. Bir gider girip ana sayfadaki bakiyeyi ve kalan bütçeyi kontrol et.
+3. Uygulamayı kapatıp ikinci hesapla aç. İlk hesabın görevleri, özel kategorisi ve finans hareketleri görünmemeli. Hazır kategoriler görünmeli. Aynı isimli hesap ve aynı ay için kendi genel bütçeni oluşturabilmelisin.
+4. İlk hesaba geri dön. İlk hesabın görev durumları, bakiyesi ve bütçesi aynı kalmalı.
 
 ## Uygulamayı çalıştırma
 
@@ -82,7 +95,7 @@ Bir dersin programda saati varsa dönemi değiştirmeden önce o dersin saatleri
 
 ## Hesaplar, gelir, gider ve transferler
 
-Kullanıcı girişi ve yetkilendirme tamamlanana kadar yalnızca örnek veriler kullan. Bu ekranlar TL cinsinden kişisel kayıt tutar, bankaya talimat göndermez.
+Bu ekranlar TL cinsinden kişisel kayıt tutar, bankaya talimat göndermez. Yerel testlerde yalnızca örnek veriler kullan.
 
 1. **Hesaplarım** ekranında bir nakit ve bir banka hesabı aç. Başlangıç bakiyesi ilk kayıt anındaki paradır. Güncel bakiye için gelirler ve gelen transferler eklenir, giderler ve giden transferler düşülür. Hesap bakiyesi eksiye düşebilir.
 2. **Kategoriler** ekranında hazır kategorileri incele veya yeni bir gelir ya da gider kategorisi ekle. Aynı isim iki farklı türde kullanılabilir. İşlem geçmişi bulunan bir kategorinin türü değiştirilemez.

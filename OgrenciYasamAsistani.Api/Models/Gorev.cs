@@ -5,6 +5,7 @@ namespace OgrenciYasamAsistani.Api.Models
     public class Gorev
     {
         public int GorevId { get; set; }
+        public int KullaniciId { get; set; } // Ders seçilmese de görev bir kullanıcıya aittir.
 
         [MaxLength(150)]
         public required string Baslik { get; set; }

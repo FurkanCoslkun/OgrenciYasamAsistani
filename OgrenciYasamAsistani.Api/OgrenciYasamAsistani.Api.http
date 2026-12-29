@@ -36,24 +36,31 @@ Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Seçilen ayın genel bütçesi ve kategori limitleri
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/butceler?yil=2026&ay=12
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Birikim hedefleri ve güncel ilerleme
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/birikimler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Bakiye, bugünkü gider, aylık toplamlar, bütçeler ve hedefler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/ozet
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Hesaplar ve bakiyeler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/hesaplar
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Kategori kimliklerini buradan kontrol et
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/kategoriler
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Hesap, kategori ve tarih aralığına göre işlemler
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/islemler?hesapId={{hesapId}}&kategoriId={{kategoriId}}&baslangic=2026-12-01&bitis=2026-12-31
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Seçilen hesabın gelen ve giden transferleri
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/finans/transferler?hesapId={{hesapId}}
+Authorization: Bearer {{giris.response.body.$.accessToken}}
 
 ### Çalışma geçmişi için dersId değerini mevcut bir dersle eşleştir.
 GET {{OgrenciYasamAsistani.Api_HostAddress}}/api/calismalar?dersId={{dersId}}

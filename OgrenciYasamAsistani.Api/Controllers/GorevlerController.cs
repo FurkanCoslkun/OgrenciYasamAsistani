@@ -232,7 +232,12 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 return BadRequest("Seçilen ders bulunamadı.");
             }
 
-            var gorev = new Gorev { Baslik = istek.Baslik.Trim(), DersId = istek.DersId };
+            var gorev = new Gorev
+            {
+                KullaniciId = _context.KullaniciId, // Sahibi giriş yapan kullanıcıdır.
+                Baslik = istek.Baslik.Trim(),
+                DersId = istek.DersId
+            };
 
             // Aynı tarih birden fazla gönderilirse o gün için tek kayıt oluşturur.
             foreach (var tarih in istek.Tarihler.Distinct())

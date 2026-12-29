@@ -74,10 +74,26 @@ namespace OgrenciYasamAsistani.Api.Data
             modelBuilder.Entity<CalismaKaydi>().HasQueryFilter(k => k.Ders.KullaniciId == KullaniciId);
             modelBuilder.Entity<CalismaHedefi>().HasQueryFilter(h => h.Ders.KullaniciId == KullaniciId);
 
-            // Bu aşamada yalnızca derse bağlanan görevlerin sahibi belli.
-            modelBuilder.Entity<Gorev>().HasQueryFilter(g => g.DersId == null || g.Ders!.KullaniciId == KullaniciId);
-            modelBuilder.Entity<GorevTarihi>().HasQueryFilter(t =>
-                t.Gorev.DersId == null || t.Gorev.Ders!.KullaniciId == KullaniciId);
+            var gorev = modelBuilder.Entity<Gorev>();
+            gorev.HasOne<Kullanici>().WithMany().HasForeignKey(g => g.KullaniciId)
+                .OnDelete(DeleteBehavior.Restrict);
+            // Veritabanı da görevin başka bir öğrencinin dersine bağlanmasını engeller.
+            gorev.HasOne(g => g.Ders).WithMany()
+                .HasForeignKey(g => new { g.DersId, g.KullaniciId })
+                .HasPrincipalKey(d => new { d.DersId, d.KullaniciId })
+                .OnDelete(DeleteBehavior.Restrict);
+            gorev.HasQueryFilter(g => g.KullaniciId == KullaniciId);
+            modelBuilder.Entity<GorevTarihi>().HasQueryFilter(t => t.Gorev.KullaniciId == KullaniciId);
+
+            // Tüm ekranlar ve ana sayfa özetleri aynı filtrelerden geçer.
+            modelBuilder.Entity<FinansHesabi>().HasQueryFilter(h => h.KullaniciId == KullaniciId);
+            modelBuilder.Entity<GelirGiderKategori>().HasQueryFilter(k =>
+                k.KullaniciId == null || k.KullaniciId == KullaniciId);
+            modelBuilder.Entity<Butce>().HasQueryFilter(b => b.KullaniciId == KullaniciId);
+            modelBuilder.Entity<GelirGiderIslemi>().HasQueryFilter(i => i.FinansHesabi.KullaniciId == KullaniciId);
+            modelBuilder.Entity<BirikimHedefi>().HasQueryFilter(h => h.FinansHesabi.KullaniciId == KullaniciId);
+            modelBuilder.Entity<HesapTransferi>().HasQueryFilter(t =>
+                t.KaynakHesap.KullaniciId == KullaniciId && t.HedefHesap.KullaniciId == KullaniciId);
 
             var calisma = modelBuilder.Entity<CalismaKaydi>();
             calisma.HasOne(k => k.Ders).WithMany().HasForeignKey(k => k.DersId)

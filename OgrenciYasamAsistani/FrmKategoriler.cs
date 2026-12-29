@@ -19,11 +19,13 @@ public class FrmKategoriler : Form
                 if (string.IsNullOrWhiteSpace(ad.Text)) throw new ArgumentException("Kategori adını gir.");
                 return new { KategoriAdi = ad.Text.Trim(), IslemTuru = tur.Text };
             },
+            Degistirilebilir = k => !k.Hazir,
             Duzenle = k => { ad.Text = k.KategoriAdi; tur.SelectedItem = k.IslemTuru; },
             Temizle = () => ad.Text = ""
         };
-        liste.Sutun(nameof(KategoriSatiri.KategoriAdi), "Kategori", 440);
-        liste.Sutun(nameof(KategoriSatiri.IslemTuru), "İşlem türü", 240);
+        liste.Sutun(nameof(KategoriSatiri.KategoriAdi), "Kategori", 320);
+        liste.Sutun(nameof(KategoriSatiri.IslemTuru), "İşlem türü", 180);
+        liste.Sutun(nameof(KategoriSatiri.Kapsam), "Kapsam", 180);
         liste.Kur("Kategoriler", [FinansPaneli.Satir(("Kategori adı", ad, 65), ("İşlem türü", tur, 35))]);
     }
 }

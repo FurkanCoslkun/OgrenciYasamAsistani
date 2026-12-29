@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using OgrenciYasamAsistani.Api.Models;
 
 namespace OgrenciYasamAsistani.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/finans")]
 public partial class FinansController(AppDbContext db) : ControllerBase
@@ -43,7 +45,7 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         if (!ParaGecerli(istek.BaslangicBakiyesi))
             return BadRequest("Başlangıç bakiyesi en fazla iki ondalık basamak içerebilir.");
         var hesap = id.HasValue ? await db.FinansHesaplari.FindAsync(id.Value)
-            : new FinansHesabi { HesapAdi = ad, HesapTuru = istek.HesapTuru };
+            : new FinansHesabi { KullaniciId = db.KullaniciId, HesapAdi = ad, HesapTuru = istek.HesapTuru };
         if (hesap == null) return NotFound();
         hesap.HesapAdi = ad;
         hesap.HesapTuru = istek.HesapTuru;
@@ -68,7 +70,9 @@ public partial class FinansController(AppDbContext db) : ControllerBase
 
     [HttpGet("kategoriler")]
     public async Task<IActionResult> Kategoriler() => Ok(await db.GelirGiderKategorileri.AsNoTracking()
-        .OrderBy(k => k.IslemTuru).ThenBy(k => k.KategoriAdi).ToListAsync());
+        .OrderBy(k => k.IslemTuru).ThenBy(k => k.KategoriAdi)
+        .Select(k => new { k.GelirGiderKategoriId, k.KategoriAdi, k.IslemTuru, Hazir = k.KullaniciId == null })
+        .ToListAsync());
 
     [HttpPost("kategoriler")]
     public Task<IActionResult> KategoriEkle(KategoriIstegi istek) => KategoriKaydet(null, istek);
@@ -82,8 +86,12 @@ public partial class FinansController(AppDbContext db) : ControllerBase
         if (ad.Length is 0 or > 60 || istek.IslemTuru is not ("Gelir" or "Gider"))
             return BadRequest("Kategori adını gir ve Gelir veya Gider seç.");
         var kategori = id.HasValue ? await db.GelirGiderKategorileri.FindAsync(id.Value)
-            : new GelirGiderKategori { KategoriAdi = ad, IslemTuru = istek.IslemTuru };
+            : new GelirGiderKategori { KullaniciId = db.KullaniciId, KategoriAdi = ad, IslemTuru = istek.IslemTuru };
         if (kategori == null) return NotFound();
+        if (kategori.KullaniciId == null) return Conflict("Hazır kategoriler değiştirilemez.");
+        if (await db.GelirGiderKategorileri.AnyAsync(k =>
+            k.IslemTuru == istek.IslemTuru && k.KategoriAdi == ad && k.GelirGiderKategoriId != id))
+            return Conflict("Bu türde aynı isimli bir kategori zaten var.");
         // Eski giderlerin sonradan gelire dönüşmesini önle.
         if (id.HasValue && kategori.IslemTuru != istek.IslemTuru &&
             await db.GelirGiderIslemleri.AnyAsync(i => i.GelirGiderKategoriId == id))
@@ -102,6 +110,7 @@ public partial class FinansController(AppDbContext db) : ControllerBase
     {
         var kategori = await db.GelirGiderKategorileri.FindAsync(id);
         if (kategori == null) return NotFound();
+        if (kategori.KullaniciId == null) return Conflict("Hazır kategoriler silinemez.");
         if (await db.GelirGiderIslemleri.AnyAsync(i => i.GelirGiderKategoriId == id))
             return Conflict("İşlem geçmişi olan kategori silinemez.");
         if (await db.Butceler.AnyAsync(b => b.GelirGiderKategoriId == id))

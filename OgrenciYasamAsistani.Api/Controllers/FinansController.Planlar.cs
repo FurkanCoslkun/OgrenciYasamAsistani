@@ -33,7 +33,7 @@ public partial class FinansController
             !await db.GelirGiderKategorileri.AnyAsync(k => k.GelirGiderKategoriId == kategoriId && k.IslemTuru == "Gider"))
             return BadRequest("Yalnızca gider kategorilerine bütçe eklenebilir.");
 
-        var butce = id.HasValue ? await db.Butceler.FindAsync(id.Value) : new Butce();
+        var butce = id.HasValue ? await db.Butceler.FindAsync(id.Value) : new Butce { KullaniciId = db.KullaniciId };
         if (butce == null) return NotFound();
         butce.Ay = istek.Ay;
         butce.Yil = istek.Yil;

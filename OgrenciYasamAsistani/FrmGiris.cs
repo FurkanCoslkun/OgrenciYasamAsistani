@@ -90,7 +90,7 @@ public sealed class FrmGiris : XtraForm
         mesaj.ForeColor = ForeColor;
         mesaj.Text = kayit
             ? "En az 10 karakter, büyük ve küçük harf, rakam ve özel karakter kullan."
-            : "Şimdilik yalnızca örnek veriler kullan. Kişisel görevler ve finans kayıtları henüz ortak.";
+            : "Derslerine, görevlerine ve bütçene ulaşmak için giriş yap.";
         alanlar.ResumeLayout();
         ActiveControl = kayit ? ad : email;
         if (Visible) CenterToScreen();

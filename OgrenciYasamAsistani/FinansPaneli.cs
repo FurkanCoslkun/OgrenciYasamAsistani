@@ -52,6 +52,7 @@ internal sealed class FinansListesi<T> where T : class
     public required Func<List<T>, string> Ozet { get; init; }
     public required Func<object> Veri { get; init; }
     public required Action<T> Duzenle { get; init; }
+    public Func<T, bool> Degistirilebilir { get; init; } = _ => true;
     public required Action Temizle { get; init; }
 
     public FinansListesi(Form form, string adres, Func<T, int> kimlik, Func<T, string> silmeMetni)
@@ -141,7 +142,7 @@ internal sealed class FinansListesi<T> where T : class
         vazgec.Click += (_, _) => { Temizle(); DuzenlemeyiBitir(); durum.Text = ""; };
         duzenle.Click += (_, _) =>
         {
-            if (Secili is not { } satir) return;
+            if (Secili is not { } satir || !Degistirilebilir(satir)) return;
             duzenlenenId = kimlik(satir);
             Duzenle(satir);
             Dugmeler();
@@ -154,7 +155,7 @@ internal sealed class FinansListesi<T> where T : class
     {
         kaydet.Text = duzenlenenId.HasValue ? "Güncelle" : "Ekle";
         vazgec.Enabled = duzenlenenId.HasValue;
-        duzenle.Enabled = sil.Enabled = !duzenlenenId.HasValue && Secili != null;
+        duzenle.Enabled = sil.Enabled = !duzenlenenId.HasValue && Secili is { } satir && Degistirilebilir(satir);
         grid.Enabled = !duzenlenenId.HasValue;
     }
 
@@ -205,7 +206,7 @@ internal sealed class FinansListesi<T> where T : class
 
     private async Task Sil()
     {
-        if (Secili is not { } satir || !OkulApi.Onayla(form, silmeMetni(satir))) return;
+        if (Secili is not { } satir || !Degistirilebilir(satir) || !OkulApi.Onayla(form, silmeMetni(satir))) return;
         await Calistir(async () =>
         {
             _ = Filtre();

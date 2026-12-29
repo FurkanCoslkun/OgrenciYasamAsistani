@@ -9,11 +9,13 @@ internal static class FinansModeli
     {
         var hesap = model.Entity<FinansHesabi>();
         hesap.Property(h => h.BaslangicBakiyesi).HasPrecision(18, 2);
-        hesap.HasIndex(h => h.HesapAdi).IsUnique();
+        hesap.HasOne<Kullanici>().WithMany().HasForeignKey(h => h.KullaniciId).OnDelete(DeleteBehavior.Restrict);
+        hesap.HasIndex(h => new { h.KullaniciId, h.HesapAdi }).IsUnique();
         hesap.ToTable(t => t.HasCheckConstraint("CK_Hesap_Tur", "[HesapTuru] IN ('Nakit', 'Banka')"));
 
         var kategori = model.Entity<GelirGiderKategori>();
-        kategori.HasIndex(k => new { k.IslemTuru, k.KategoriAdi }).IsUnique();
+        kategori.HasOne<Kullanici>().WithMany().HasForeignKey(k => k.KullaniciId).OnDelete(DeleteBehavior.Restrict);
+        kategori.HasIndex(k => new { k.KullaniciId, k.IslemTuru, k.KategoriAdi }).IsUnique().HasFilter(null);
         kategori.ToTable(t => t.HasCheckConstraint("CK_Kategori_Tur", "[IslemTuru] IN ('Gelir', 'Gider')"));
         // Sabit kimlikler sayesinde sonraki migration'larda aynı kategoriler tekrar eklenmez.
         string[] gelirler = ["Burs", "Harçlık", "Maaş", "Yatırım getirisi", "Faiz geliri", "Freelance gelir", "Ek iş", "Diğer"];
@@ -27,8 +29,9 @@ internal static class FinansModeli
         butce.Property(b => b.LimitTutar).HasPrecision(18, 2);
         butce.HasOne(b => b.Kategori).WithMany().HasForeignKey(b => b.GelirGiderKategoriId)
             .OnDelete(DeleteBehavior.Restrict);
-        // SQL Server'da NULL kategoriyi de benzersizlik kontrolüne al. Her ay tek genel bütçe olsun.
-        butce.HasIndex(b => new { b.Yil, b.Ay, b.GelirGiderKategoriId }).IsUnique().HasFilter(null);
+        butce.HasOne<Kullanici>().WithMany().HasForeignKey(b => b.KullaniciId).OnDelete(DeleteBehavior.Restrict);
+        // Her öğrenci aynı ayda bir genel bütçe ve kategori başına bir bütçe açabilir.
+        butce.HasIndex(b => new { b.KullaniciId, b.Yil, b.Ay, b.GelirGiderKategoriId }).IsUnique().HasFilter(null);
         butce.ToTable(t => t.HasCheckConstraint("CK_Butce_AyLimit",
             "[Yil] BETWEEN 1 AND 9999 AND [Ay] BETWEEN 1 AND 12 AND [LimitTutar] > 0"));
 
