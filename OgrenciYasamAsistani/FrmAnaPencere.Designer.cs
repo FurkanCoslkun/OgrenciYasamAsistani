@@ -22,6 +22,7 @@ namespace OgrenciYasamAsistani
         private DevExpress.XtraEditors.SimpleButton btnTransfer;
         private DevExpress.XtraEditors.SimpleButton btnButceler;
         private DevExpress.XtraEditors.SimpleButton btnBirikim;
+        private DevExpress.XtraEditors.SimpleButton btnRaporlar;
 
         private void InitializeComponent()
         {
@@ -45,6 +46,7 @@ namespace OgrenciYasamAsistani
             btnTransfer = new DevExpress.XtraEditors.SimpleButton();
             btnButceler = new DevExpress.XtraEditors.SimpleButton();
             btnBirikim = new DevExpress.XtraEditors.SimpleButton();
+            btnRaporlar = new DevExpress.XtraEditors.SimpleButton();
             pnlMenu.SuspendLayout();
             SuspendLayout();
             // Sol menü her sayfada görünür kalır.
@@ -137,6 +139,12 @@ namespace OgrenciYasamAsistani
             btnBirikim.Size = new Size(150, 34);
             btnBirikim.Text = "Birikim Hedefleri";
             btnBirikim.TabIndex = 16;
+            btnRaporlar.Location = new Point(8, 692);
+            btnRaporlar.Name = "btnRaporlar";
+            btnRaporlar.Size = new Size(150, 34);
+            btnRaporlar.Text = "Raporlar";
+            btnRaporlar.TabIndex = 17;
+            pnlMenu.Controls.Add(btnRaporlar);
             pnlMenu.AutoScroll = true;
             pnlMenu.Controls.Add(btnButceler);
             pnlMenu.Controls.Add(btnBirikim);

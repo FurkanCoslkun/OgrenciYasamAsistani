@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="DevExpress.Win.Design" Version="26.1.6" />
     <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.6" />
+    <PackageReference Include="DevExpress.Win.Reporting" Version="26.1.6" />
   </ItemGroup>
 
 </Project>
