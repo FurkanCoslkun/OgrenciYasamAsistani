@@ -34,7 +34,7 @@ internal sealed class FinansListesi<T> where T : class
     private readonly Func<T, string> silmeMetni;
     private readonly GridControl grid = new() { Dock = DockStyle.Fill };
     private readonly GridView tablo;
-    private readonly Label durum = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
+    private readonly Label durum = new() { Name = "lblDurum", Padding = new Padding(10, 0, 6, 0), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
     private readonly SimpleButton kaydet = new() { Text = "Ekle", Name = "btnKaydet" };
     private readonly SimpleButton vazgec = new() { Text = "Vazgeç", Name = "btnVazgec" };
     private readonly SimpleButton duzenle = new() { Text = "Düzenle", Name = "btnDuzenle" };
@@ -42,7 +42,7 @@ internal sealed class FinansListesi<T> where T : class
     private readonly SimpleButton yenile = new() { Text = "Yenile", Name = "btnYenile" };
     private readonly Label ozet = new()
     {
-        Dock = DockStyle.Fill, BackColor = Color.FromArgb(226, 240, 249), ForeColor = Color.FromArgb(21, 66, 111),
+        Dock = DockStyle.Fill, Name = "lblOzet", BackColor = SayfaTemasi.Secim, ForeColor = AnaTema.Metin,
         Padding = new Padding(10, 0, 6, 0), TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true
     };
     private int? duzenlenenId;

@@ -18,6 +18,8 @@ public sealed class FrmRaporlar : Form
     private readonly SimpleButton eposta = new() { Text = "E-posta ile paylaş", Width = 132, Enabled = false };
     private readonly LabelControl bilgi = new() { AutoSizeMode = LabelAutoSizeMode.None, Dock = DockStyle.Top, Height = 34 };
     private readonly DocumentViewer onizleme = new() { Dock = DockStyle.Fill };
+    private readonly Panel bosOnizleme = BosAlan.PanelOlustur("\uE9D2", "Rapor önizlemesi",
+        "Rapor türünü seçip Rapor oluştur’a bas. Hazır olduğunda PDF olarak kaydedebilirsin.");
     private enum RaporTuru { Plan, Calisma, Devamsizlik, Butce, Birikim }
     private readonly ComboBoxEdit tur = new() { Width = 168 };
     private RaporTuru Secim => (RaporTuru)tur.SelectedIndex;
@@ -39,7 +41,15 @@ public sealed class FrmRaporlar : Form
         tarih.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
         tarih.Properties.MaxValue = new DateTime(9999, 12, 26);
         var araclar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+        olustur.Name = "btnOlustur";
+        eposta.Name = "btnPaylas";
+        araclar.BackColor = Color.White;
+        araclar.Padding = new Padding(8);
+        foreach (var tus in new[] { olustur, pdf, yazdir, eposta })
+            tus.Height = 31;
+        tur.Margin = tarih.Margin = new Padding(4, 8, 6, 4);
         araclar.Controls.AddRange(new Control[] { tur, tarih, olustur, pdf, yazdir, eposta });
+        Controls.Add(bosOnizleme);
         Controls.Add(onizleme);
         Controls.Add(bilgi);
         Controls.Add(araclar);
@@ -60,6 +70,8 @@ public sealed class FrmRaporlar : Form
         // Hafta veya sayfa değişince eski çıktının kullanılmasını önleriz.
         yukleme?.Cancel();
         onizleme.DocumentSource = null;
+        onizleme.Visible = false;
+        bosOnizleme.Visible = true;
         rapor?.Dispose();
         rapor = null;
         pdf.Enabled = yazdir.Enabled = eposta.Enabled = false;
@@ -72,7 +84,7 @@ public sealed class FrmRaporlar : Form
             RaporTuru.Devamsizlik or RaporTuru.Birikim => $"Güncel durum • {DateTime.Today:dd.MM.yyyy}",
             _ => $"{pazartesi:dd.MM.yyyy} – {pazartesi.AddDays(6):dd.MM.yyyy}"
         };
-        bilgi.Text = donem + "    •    Önizleme için Rapor oluştur düğmesine bas.";
+        bilgi.Text = donem;
     }
 
     // Tüm raporlar giriş yapan öğrencinin API oturumunu kullanır.
@@ -129,6 +141,8 @@ public sealed class FrmRaporlar : Form
             dosyaAdi = sonuc.Dosya;
             rapor.CreateDocument();
             onizleme.DocumentSource = rapor;
+            bosOnizleme.Visible = false;
+            onizleme.Visible = true;
             pdf.Enabled = yazdir.Enabled = eposta.Enabled = true;
             bilgi.Text = $"{donem}    •    {sonuc.Bilgi}";
         }

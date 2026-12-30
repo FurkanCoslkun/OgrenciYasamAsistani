@@ -84,14 +84,15 @@ public partial class FrmDersProgrami : Form
     private async Task HaftayiYukle(string? mesaj = null)
     {
         btnKaydet.Enabled = false;
-        HaftayiCiz([]);
         if (cmbDonem.EditValue is not int donemId || cmbDers.EditValue is not int)
         {
+            HaftayiCiz([]);
             Temizle();
             lblDurum.Text = "Önce Dönemler'den bir dönem ekle ve Dersler ekranında bu döneme ders ata.";
             return;
         }
 
+        HaftayiCiz([], yukleniyor: true);
         var program = await OkulApi.Liste<ProgramSatiri>($"{Adres}?donemId={donemId}");
         if (IsDisposed) return;
         if (duzenlenenId.HasValue && !program.Any(p => p.DersProgramiId == duzenlenenId)) Temizle();
@@ -120,12 +121,30 @@ public partial class FrmDersProgrami : Form
         pnlGunler.Width = pnlHafta.ClientSize.Width;
     }
 
-    private void HaftayiCiz(List<ProgramSatiri> program)
+    private void HaftayiCiz(List<ProgramSatiri> program, bool yukleniyor = false)
     {
         secili = null;
         seciliDugme = null;
         btnDuzenle.Enabled = btnSil.Enabled = false;
         while (pnlHafta.Controls.Count > 0) pnlHafta.Controls[0].Dispose();
+        if (yukleniyor) return;
+
+        for (int i = 0; i < Gunler.Length; i++)
+        {
+            bool bugun = Gunler[i] == DateTime.Today.DayOfWeek;
+            var baslik = pnlGunler.Controls[i];
+            baslik.BackColor = bugun ? AnaTema.Mavi : Color.FromArgb(232, 238, 245);
+            baslik.ForeColor = bugun ? Color.White : AnaTema.Metin;
+        }
+        if (program.Count == 0)
+        {
+            string ipucu = cmbDers.EditValue is int
+                ? "Dersi, günü ve saat aralığını seçip Saati Ekle’ye bas."
+                : "Dönemler ekranından bir dönem oluştur ve Dersler ekranından o döneme ders ekle.";
+            pnlHafta.Controls.Add(BosAlan.PanelOlustur("\uE8FD", "Haftalık ders programı boş", ipucu));
+            BasliklariHizala();
+            return;
+        }
 
         // Her başlangıç saati tek satırdır. Aynı saatteki farklı günler yan yana görünür.
         var saatler = program.Select(p => p.BaslangicSaati).Distinct().Order().ToList();
@@ -136,13 +155,7 @@ public partial class FrmDersProgrami : Form
         };
         foreach (var saat in saatler) tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, 74));
         for (int i = 0; i < Gunler.Length; i++)
-        {
-            bool bugun = Gunler[i] == DateTime.Today.DayOfWeek;
             tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 7));
-            var baslik = pnlGunler.Controls[i];
-            baslik.BackColor = bugun ? Color.FromArgb(28, 82, 126) : Color.FromArgb(232, 238, 245);
-            baslik.ForeColor = bugun ? Color.White : Color.FromArgb(37, 55, 78);
-        }
         foreach (var satir in program)
         {
             var dugme = new SimpleButton
@@ -151,14 +164,18 @@ public partial class FrmDersProgrami : Form
                 Text = $"{satir.Saat}\n{satir.DersAdi}\n{satir.Derslik}".TrimEnd(),
                 ToolTip = $"{satir.DersAdi}   {satir.Saat}   {satir.Derslik}", AllowFocus = true
             };
+            dugme.Appearance.BackColor = AnaTema.Zemin;
+            dugme.Appearance.ForeColor = AnaTema.Metin;
+            dugme.Appearance.Font = AnaTema.Yazi(9);
+            dugme.Cursor = Cursors.Hand;
             dugme.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             dugme.Appearance.Options.UseTextOptions = true;
             dugme.Click += (_, _) =>
             {
-                if (seciliDugme != null) seciliDugme.Appearance.BackColor = Color.Empty;
+                if (seciliDugme != null) seciliDugme.Appearance.BackColor = AnaTema.Zemin;
                 secili = satir;
                 seciliDugme = dugme;
-                dugme.Appearance.BackColor = Color.LightBlue;
+                dugme.Appearance.BackColor = SayfaTemasi.Secim;
                 btnDuzenle.Enabled = btnSil.Enabled = true;
                 lblDurum.Text = $"{satir.DersAdi}  ·  {satir.Saat}  {satir.Derslik}";
             };

@@ -10,6 +10,7 @@ namespace OgrenciYasamAsistani
         public FrmGorevSil(HaftalikGorevSatiri gorev)
         {
             InitializeComponent();
+            SayfaTemasi.Uygula(this);
             lblBaslik.Text = gorev.Baslik;
             lblTarih.Text = gorev.Tarih.ToString("d MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"));
             btnTumGunler.Click += TumGunleriOnayla;

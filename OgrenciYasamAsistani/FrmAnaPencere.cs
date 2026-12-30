@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using System.Net.Http.Json;
 
 namespace OgrenciYasamAsistani
 {
@@ -6,10 +7,21 @@ namespace OgrenciYasamAsistani
     {
         private readonly Dictionary<string, Form> sayfalar = new();
         private Form? aktifSayfa;
+        private readonly Panel sayfaAlani = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = AnaTema.Zemin };
+        internal bool OturumKapatildi { get; private set; }
+        private readonly Label profil = new() {
+            Dock = DockStyle.Right, Width = 220, AutoEllipsis = true,
+            TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 0, 16, 0),
+            Text = "Profil", ForeColor = AnaTema.Soluk, Font = AnaTema.Yazi(10)
+        };
 
         public FrmAnaPencere()
         {
             InitializeComponent();
+            UstCubuguHazirla();
+            pnlIcerik.Controls.Add(sayfaAlani);
+            MenuYerlesiminiHazirla();
+            Shown += async (_, _) => await ProfilYukleAsync();
             btnAnaSayfa.Click += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
             btnDonemler.Click += (_, _) => SayfaAc("Dönemler", () => new FrmDonemler(), btnDonemler);
             btnDevamsizlik.Click += (_, _) => SayfaAc("Devamsızlık", () => new FrmDevamsizlik(), btnDevamsizlik);
@@ -35,8 +47,86 @@ namespace OgrenciYasamAsistani
                     e.Cancel = XtraMessageBox.Show(this, "Kronometrede kaydedilmemiş süre var. Kaydetmeden çıkılsın mı?",
                         "Çalışma Takibi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                         MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+                if (e.Cancel) OturumKapatildi = false;
             };
             Shown += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
+        }
+
+        private void MenuYerlesiminiHazirla()
+        {
+            // Sıralamayı tasarımcıdaki konumlardan al. Kaydırma sonrasında
+            // düğmelerin değişen Top değerlerini tekrar kullanma.
+            var dugmeler = pnlMenu.Controls.OfType<MenuDugmesi>().OrderBy(d => d.Top).ToArray();
+            var basliklar = pnlMenu.Controls.OfType<Label>().ToArray();
+            var konumlar = dugmeler.Select(d => d.Bounds).ToArray();
+            bool? darMenu = null;
+            void Sigdir()
+            {
+                if (WindowState == FormWindowState.Minimized) return;
+                bool dar = ClientSize.Width < LogicalToDeviceUnits(1080);
+                if (darMenu == dar) return;
+                darMenu = dar;
+                pnlMenu.SuspendLayout();
+                pnlMenu.AutoScrollPosition = Point.Empty;
+                pnlMenu.Width = LogicalToDeviceUnits(dar ? 74 : 234);
+                foreach (var baslik in basliklar)
+                {
+                    baslik.Width = LogicalToDeviceUnits(192);
+                    baslik.Visible = !dar;
+                }
+                int y = 8;
+                for (int i = 0; i < dugmeler.Length; i++)
+                {
+                    var tus = dugmeler[i];
+                    if (tus == btnTakvim || tus == btnDonemler || tus == btnHesaplar) y += 8;
+                    tus.ToolTip = dar ? tus.Text : "";
+                    tus.SadeceSimge = dar;
+                    tus.Bounds = dar ? new Rectangle(LogicalToDeviceUnits(13), LogicalToDeviceUnits(y),
+                        LogicalToDeviceUnits(48), LogicalToDeviceUnits(28)) : konumlar[i];
+                    y += 29;
+                }
+                pnlMenu.ResumeLayout(true);
+            }
+            Load += (_, _) => Sigdir();
+            ClientSizeChanged += (_, _) => Sigdir();
+        }
+
+        private void UstCubuguHazirla()
+        {
+            var cubuk = new Panel { Dock = DockStyle.Top, Height = 62, BackColor = Color.White, Padding = new Padding(0, 13, 20, 13) };
+            var cikis = new SimpleButton { Text = "Çıkış yap", Dock = DockStyle.Right, Width = 96, Cursor = Cursors.Hand };
+            SayfaTemasi.Dugme(cikis);
+            cikis.Click += (_, _) =>
+            {
+                if (XtraMessageBox.Show(this, "Oturumu kapatıp giriş ekranına dönmek istiyor musun?",
+                    "Çıkış yap", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                OturumKapatildi = true;
+                Close(); // Kaydedilmemiş kronometre süresi için mevcut kontrol de çalışır.
+            };
+            lblBaslik.Dock = DockStyle.Fill;
+            lblBaslik.Appearance.Font = AnaTema.Yazi(15, true);
+            lblBaslik.Appearance.ForeColor = AnaTema.Metin;
+            cubuk.Controls.Add(lblBaslik);
+            cubuk.Controls.Add(profil);
+            cubuk.Controls.Add(cikis);
+            Controls.Add(cubuk);
+            Controls.SetChildIndex(cubuk, 1);
+        }
+
+        private sealed record Profil(string AdSoyad);
+
+        private async Task ProfilYukleAsync()
+        {
+            try
+            {
+                var kullanici = await ApiBaglantisi.Istemci.GetFromJsonAsync<Profil>("api/kullanici/profil");
+                if (!IsDisposed) profil.Text = kullanici?.AdSoyad ?? "Profil";
+            }
+            catch (Exception hata) when (hata is System.Net.Http.HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+            {
+                if (!IsDisposed) profil.Text = "Profil alınamadı";
+            }
         }
 
         private void SayfaAc(string baslik, Func<Form> olustur, SimpleButton secilenDugme)
@@ -49,12 +139,16 @@ namespace OgrenciYasamAsistani
                 sayfa.FormBorderStyle = FormBorderStyle.None;
                 sayfa.MinimumSize = Size.Empty;
                 sayfa.Dock = DockStyle.Fill;
-                pnlIcerik.Controls.Add(sayfa);
+                if (sayfa is not FrmAnaSayfa) SayfaTemasi.Uygula(sayfa);
+                sayfaAlani.Controls.Add(sayfa);
                 sayfalar.Add(baslik, sayfa);
             }
 
             if (aktifSayfa != sayfa)
                 aktifSayfa?.Hide();
+            // Sabit konumlu alanlar küçük pencerelerde üst üste binmesin.
+            sayfaAlani.AutoScrollMinSize = sayfa is FrmAnaSayfa ? Size.Empty :
+                LogicalToDeviceUnits(new Size(820, 500));
             aktifSayfa = sayfa;
             sayfa.Show();
             sayfa.BringToFront();

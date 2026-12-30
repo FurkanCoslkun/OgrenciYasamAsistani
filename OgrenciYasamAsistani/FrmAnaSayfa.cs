@@ -12,6 +12,7 @@ namespace OgrenciYasamAsistani
         public FrmAnaSayfa()
         {
             InitializeComponent();
+            YerlesimiHazirla();
             DersTablosunuHazirla();
             lstBugunkuGorevler.DisplayMember = nameof(HaftalikGorevSatiri.GunlukOzet);
             GorevDugmeleri.Bagla(lstBugunkuGorevler, btnGorevDurumu, btnDuzenle, btnSil,
@@ -49,6 +50,9 @@ namespace OgrenciYasamAsistani
             string tarih = bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             lstBugunkuGorevler.DataSource = null;
             lblGorevOzeti.Text = "Görevler yükleniyor…";
+            gorevSayisi.Text = "—";
+            gorevDetay.Text = "";
+            gorevCubugu.Goster(0, 0);
 
             try
             {
@@ -61,6 +65,9 @@ namespace OgrenciYasamAsistani
 
                 lstBugunkuGorevler.DataSource = gorevler;
                 int tamamlanan = gorevler.Count(g => g.TamamlandiMi);
+                gorevSayisi.Text = $"{tamamlanan} / {gorevler.Count}";
+                gorevDetay.Text = gorevler.Count == 0 ? "Bugün görev yok" : "Tamamlanan / toplam";
+                gorevCubugu.Goster(tamamlanan, gorevler.Count);
                 lblGorevOzeti.Text = gorevler.Count == 0
                     ? "Bugün için görevin yok."
                     : $"{gorevler.Count - tamamlanan} bekleyen   ·   {tamamlanan} tamamlanan görev";

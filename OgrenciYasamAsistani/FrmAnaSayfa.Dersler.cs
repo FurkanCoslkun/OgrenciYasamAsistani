@@ -18,6 +18,7 @@ public partial class FrmAnaSayfa
     {
         var tablo = new GridView(grdBugun);
         grdBugun.MainView = tablo;
+        BosAlan.Tablo(tablo);
         tablo.OptionsBehavior.Editable = false;
         tablo.OptionsBehavior.AutoPopulateColumns = false;
         tablo.OptionsView.ShowGroupPanel = false;
@@ -26,7 +27,11 @@ public partial class FrmAnaSayfa
         tablo.OptionsCustomization.AllowSort = false;
         tablo.OptionsSelection.EnableAppearanceFocusedCell = false;
         tablo.OptionsSelection.EnableAppearanceFocusedRow = false;
-        tablo.RowHeight = 24;
+        tablo.RowHeight = 28;
+        tablo.Appearance.HeaderPanel.Font = AnaTema.Yazi(9, true);
+        tablo.Appearance.Row.Font = AnaTema.Yazi(9);
+        tablo.Appearance.Row.ForeColor = AnaTema.Metin;
+        tablo.OptionsView.ShowVerticalLines = DevExpress.Utils.DefaultBoolean.False;
         tablo.Columns.AddVisible(nameof(GununDersi.Saat), "Saat").Width = 126;
         tablo.Columns.AddVisible(nameof(GununDersi.Ders), "Ders").Width = 265;
         tablo.Columns.AddVisible(nameof(GununDersi.Derslik), "Derslik").Width = 114;
@@ -65,14 +70,25 @@ public partial class FrmAnaSayfa
         using var istek = new CancellationTokenSource();
         finansYukleme = istek;
         lstPlanlar.DataSource = null;
-        lblFinans.Text = "Finans özeti yükleniyor…";
+        lblFinans.Text = harcama.Text = "—";
+        bakiyeDetay.Text = harcamaDetay.Text = gelir.Text = gider.Text = "";
+        gelirCubugu.Goster(0, 0);
+        giderCubugu.Goster(0, 0);
         try
         {
             var o = await ApiBaglantisi.Istemci.GetFromJsonAsync<FinansOzeti>("api/finans/ozet", istek.Token)
                 ?? throw new JsonException();
             if (IsDisposed || istek.IsCancellationRequested) return;
-            lblFinans.Text = $"Toplam bakiye   {FinansAlanlari.TL(o.ToplamBakiye)}\nBugünkü harcama   {FinansAlanlari.TL(o.GunlukGider)}\n"
-                + $"Bu ay gelir   {FinansAlanlari.TL(o.AylikGelir)}\nBu ay gider   {FinansAlanlari.TL(o.AylikGider)}";
+            lblFinans.Text = FinansAlanlari.TL(o.ToplamBakiye);
+            bakiyeDetay.Text = "Tüm hesaplar";
+            harcama.Text = FinansAlanlari.TL(o.GunlukGider);
+            harcamaDetay.Text = $"Bu ay {FinansAlanlari.TL(o.AylikGider)}";
+            gelir.Text = $"Gelir     {FinansAlanlari.TL(o.AylikGelir)}";
+            gider.Text = $"Gider    {FinansAlanlari.TL(o.AylikGider)}";
+            // İki çubuk aynı ölçekte çizilir, transferler toplamları değiştirmez.
+            var ustSinir = Math.Max(o.AylikGelir, o.AylikGider);
+            gelirCubugu.Goster(o.AylikGelir, ustSinir);
+            giderCubugu.Goster(o.AylikGider, ustSinir);
 
             if (o.Butceler is null || o.Birikimler is null)
             {
@@ -92,7 +108,7 @@ public partial class FrmAnaSayfa
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
             if (!IsDisposed && !istek.IsCancellationRequested)
-                lblFinans.Text = "Finans özeti alınamadı. API'yi ve veritabanı güncellemesini kontrol et.";
+                bakiyeDetay.Text = "Finans özeti alınamadı.";
         }
         finally
         {
@@ -105,19 +121,25 @@ public partial class FrmAnaSayfa
         calismaYukleme?.Cancel();
         using var istek = new CancellationTokenSource();
         calismaYukleme = istek;
-        lblCalisma.Text = "Çalışma özeti yükleniyor…";
+        lblCalisma.Text = "—";
+        haftaOzeti.Text = "";
+        calismaCubugu.Goster(0, 0);
         try
         {
             var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikCalisma>>(
                 CalismaOzeti.Adres(gosterilenGun), istek.Token) ?? throw new JsonException();
             if (IsDisposed || istek.IsCancellationRequested) return;
-            lblCalisma.Text = $"Bugünkü çalışma   {CalismaOzeti.Sure(dersler.Sum(d => d.GunSaniye))}\n"
-                + CalismaOzeti.Hafta(dersler);
+            lblCalisma.Text = CalismaOzeti.Sure(dersler.Sum(d => d.GunSaniye));
+            long hedef = dersler.Sum(d => d.HedefDakika * 60L);
+            long ilerleme = dersler.Sum(d => Math.Min(d.HaftaSaniye, d.HedefDakika * 60L));
+            haftaOzeti.Text = $"Hafta {CalismaOzeti.Sure(dersler.Sum(d => d.HaftaSaniye))} · " +
+                (hedef == 0 ? "Hedef yok" : $"Hedef {CalismaOzeti.Sure(hedef)} · %{CalismaOzeti.Yuzde(ilerleme, hedef)}");
+            calismaCubugu.Goster(ilerleme, hedef);
         }
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
             if (!IsDisposed && !istek.IsCancellationRequested)
-                lblCalisma.Text = "Çalışma özeti alınamadı. API'yi ve veritabanı güncellemesini kontrol et.";
+                haftaOzeti.Text = "Çalışma özeti alınamadı.";
         }
         finally
         {
@@ -172,7 +194,7 @@ public partial class FrmAnaSayfa
         else if (siradaki != null)
             lblSiradaki.Text = $"Sıradaki ders   ·   {siradaki.BaslangicSaati:HH:mm}   {siradaki.DersAdi}"
                 + (siradaki.Derslik == null ? "" : $"   ·   {siradaki.Derslik}");
-        else if (satirlar.Count == 0) lblSiradaki.Text = "Bugün programında ders yok.";
+        else if (satirlar.Count == 0) lblSiradaki.Text = "Haftanın tamamını Ders Programı ekranında görebilirsin.";
         else lblSiradaki.Text = simdi < program.Dersler.Last().BitisSaati
             ? "Günün son dersi devam ediyor." : "Bugünün dersleri bitti.";
     }

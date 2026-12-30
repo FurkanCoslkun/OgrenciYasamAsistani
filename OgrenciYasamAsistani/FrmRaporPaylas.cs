@@ -84,6 +84,8 @@ internal sealed class FrmRaporPaylas : XtraForm
         tuslar.Controls.AddRange(new Control[] { gonder, vazgec });
         alanlar.Controls.Add(tuslar, 1, 8);
         Controls.Add(alanlar);
+        gonder.Name = "btnGonder";
+        SayfaTemasi.Uygula(this);
         gonder.Click += async (_, _) => await GonderAsync();
         FormClosing += (_, e) =>
         {
