@@ -121,12 +121,14 @@ public partial class FrmDevamsizlik : Form
         if (!int.TryParse(txtSaat.Text, out int dersSaati) || dersSaati < 1)
         {
             lblDurum.Text = "Kaçırdığın ders saatini pozitif bir tam sayı olarak yaz.";
+            txtSaat.Focus();
             return;
         }
         var tarih = DateOnly.FromDateTime(dtpTarih.Value);
         if (tarih > DateOnly.FromDateTime(DateTime.Today))
         {
             lblDurum.Text = "Bugünü veya geçmiş bir tarihi seç.";
+            dtpTarih.Focus();
             return;
         }
         await OkulApi.Calistir(this, lblDurum, async () =>

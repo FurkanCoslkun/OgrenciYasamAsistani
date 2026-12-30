@@ -13,6 +13,12 @@ namespace OgrenciYasamAsistani
             SayfaTemasi.Uygula(this);
             lblBaslik.Text = gorev.Baslik;
             lblTarih.Text = gorev.Tarih.ToString("d MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"));
+            ActiveControl = btnIptal;
+            btnTekGun.Click += (_, _) =>
+            {
+                if (OkulApi.Onayla(this, $"{gorev.Baslik} • {lblTarih.Text}"))
+                    DialogResult = DialogResult.OK;
+            };
             btnTumGunler.Click += TumGunleriOnayla;
         }
 

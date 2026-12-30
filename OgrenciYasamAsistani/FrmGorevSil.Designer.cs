@@ -31,7 +31,6 @@ namespace OgrenciYasamAsistani
             lblTarih.Location = new Point(20, 119);
             lblTarih.Name = "lblTarih";
             lblTarih.Text = "Seçilen tarih";
-            btnTekGun.DialogResult = DialogResult.OK;
             btnTekGun.Location = new Point(20, 162);
             btnTekGun.Name = "btnTekGun";
             btnTekGun.Size = new Size(160, 34);

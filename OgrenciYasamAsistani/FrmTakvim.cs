@@ -202,13 +202,13 @@ namespace OgrenciYasamAsistani
 
                 lstSecilenGunGorevleri.DataSource = gorevler;
                 lblGorevDurumu.Text = gorevler.Count == 0
-                    ? "Bu gün için görev yok."
+                    ? "Seçili gün için görev yok."
                     : $"{gorevler.Count} görevden {gorevler.Count(g => g.TamamlandiMi)} tanesi tamamlandı.";
             }
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
             {
                 if (!IsDisposed && !istek.IsCancellationRequested)
-                    lblGorevDurumu.Text = "Görevler yüklenemedi. API'yi kontrol edip Yenile'ye bas.";
+                    lblGorevDurumu.Text = OkulApi.HataMesaji(hata);
             }
             finally
             {
@@ -249,11 +249,8 @@ namespace OgrenciYasamAsistani
                     "api/gorevler", new { baslik, tarihler, dersId });
                 if (IsDisposed) return;
 
-                if (!yanit.IsSuccessStatusCode)
-                {
-                    lblSecimBilgisi.Text = $"Kayıt doğrulanamadı (HTTP {(int)yanit.StatusCode}).";
-                    return;
-                }
+                await OkulApi.KontrolEt(yanit);
+                if (IsDisposed) return;
 
                 txtGorevBasligi.Text = string.Empty;
                 cmbDers.EditValue = 0;
@@ -262,7 +259,7 @@ namespace OgrenciYasamAsistani
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException)
             {
                 if (!IsDisposed)
-                    lblSecimBilgisi.Text = "Kayıt doğrulanamadı. API bağlantısını kontrol et.";
+                    lblSecimBilgisi.Text = OkulApi.HataMesaji(hata);
                 return;
             }
             finally

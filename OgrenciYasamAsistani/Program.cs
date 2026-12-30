@@ -20,7 +20,7 @@ namespace OgrenciYasamAsistani
                 // Hesap değişince eski sayfaları ve yetkilendirme bilgisini taşımayız.
                 using var pencere = new FrmAnaPencere();
                 Application.Run(pencere);
-                ApiBaglantisi.Istemci.DefaultRequestHeaders.Authorization = null;
+                ApiBaglantisi.OturumuKapat();
                 if (!pencere.OturumKapatildi) return;
             }
         }

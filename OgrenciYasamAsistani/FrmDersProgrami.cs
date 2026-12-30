@@ -194,6 +194,7 @@ public partial class FrmDersProgrami : Form
         if (baslangicSaati >= bitisSaati)
         {
             lblDurum.Text = "Bitiş saati başlangıçtan sonra olmalı.";
+            dtpBitis.Focus();
             return;
         }
         await OkulApi.Calistir(this, lblDurum, async () =>

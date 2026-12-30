@@ -124,11 +124,9 @@ public partial class FrmDersKaynaklari : Form
 
         // Yalnızca web adreslerini ve yerel PDF dosyalarını açarız.
         string hedef = kaynak.Icerik;
-        if (Uri.TryCreate(hedef, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http")
-            hedef = uri.AbsoluteUri;
-        else if (kaynak.KaynakTuru != "PDF" || !Path.IsPathFullyQualified(hedef) ||
-            !char.IsAsciiLetter(hedef[0]) || hedef[1] != ':' || hedef[2..].Contains(':') ||
-            !hedef.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || !File.Exists(hedef))
+        if (WebAdresi(hedef) is { } web)
+            hedef = web.AbsoluteUri;
+        else if (kaynak.KaynakTuru != "PDF" || !YerelPdf(hedef) || !File.Exists(hedef))
         {
             lblDurum.Text = "Dosya veya bağlantı bulunamadı. Kaynağı düzenleyip adresi kontrol et.";
             return;
@@ -141,6 +139,14 @@ public partial class FrmDersKaynaklari : Form
         }
     }
 
+    private static Uri? WebAdresi(string metin) =>
+        Uri.TryCreate(metin, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http"
+            && uri.Host.Length > 0 ? uri : null;
+
+    private static bool YerelPdf(string yol) =>
+        Path.IsPathFullyQualified(yol) && char.IsAsciiLetter(yol[0]) && yol[1] == ':' &&
+        !yol[2..].Contains(':') && yol.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+
     private async void Kaydet(object? sender, EventArgs e)
     {
         if (cmbDers.EditValue is not int dersId) return;
@@ -149,6 +155,15 @@ public partial class FrmDersKaynaklari : Form
         if (baslik.Length == 0 || icerik.Length == 0)
         {
             lblDurum.Text = "Başlık ve içerik gir.";
+            if (baslik.Length == 0) txtBaslik.Focus(); else memIcerik.Focus();
+            return;
+        }
+        if (secTur.Text != "Not" && WebAdresi(icerik) == null &&
+            !(secTur.Text == "PDF" && YerelPdf(icerik)))
+        {
+            lblDurum.Text = secTur.Text == "PDF" ? "PDF dosyası seç veya geçerli bir bağlantı gir."
+                : "http:// veya https:// ile başlayan geçerli bir bağlantı gir.";
+            memIcerik.Focus();
             return;
         }
         await OkulApi.Calistir(this, lblDurum, async () =>

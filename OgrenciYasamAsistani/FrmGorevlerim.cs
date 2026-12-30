@@ -70,7 +70,7 @@ namespace OgrenciYasamAsistani
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
             {
                 if (!IsDisposed && !istek.IsCancellationRequested)
-                    lblDurum.Text = "Görevler yüklenemedi. API'yi kontrol edip Yenile'ye bas.";
+                    lblDurum.Text = OkulApi.HataMesaji(hata);
             }
             finally
             {

@@ -167,9 +167,16 @@ public partial class FrmCalismaTakibi : Form
     private async Task Kaydet(DateOnly tarih, int sureSaniye, bool olculdu)
     {
         if (cmbDers.EditValue is not int dersId) return;
-        if (tarih > DateOnly.FromDateTime(DateTime.Today) || sureSaniye is < 1 or > 86400)
+        if (tarih > DateOnly.FromDateTime(DateTime.Today))
         {
-            lblDurum.Text = "Gelecek tarih seçme. Süre 1 saniye ile 24 saat arasında olmalı.";
+            lblDurum.Text = "Çalışma için bugünü veya geçmiş bir tarihi seç.";
+            dtTarih.Focus();
+            return;
+        }
+        if (sureSaniye is < 1 or > 86400)
+        {
+            lblDurum.Text = "Çalışma süresi 1 saniye ile 24 saat arasında olmalı.";
+            numSaat.Focus();
             return;
         }
         await OkulApi.Calistir(this, lblDurum, async () =>

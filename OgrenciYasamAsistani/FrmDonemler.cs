@@ -38,6 +38,7 @@ public partial class FrmDonemler : Form
             if (ad.Length == 0)
             {
                 lblDurum.Text = "Dönem adını yaz.";
+                txtDonemAdi.Focus();
                 return;
             }
             await OkulApi.Calistir(this, lblDurum, async () =>

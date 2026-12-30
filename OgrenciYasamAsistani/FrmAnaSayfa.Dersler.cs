@@ -170,7 +170,10 @@ public partial class FrmAnaSayfa
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
             if (!IsDisposed && !istek.IsCancellationRequested)
-                lblDersOzeti.Text = "Program alınamadı. API'yi kontrol edip Yenile'ye bas.";
+            {
+                lblDersOzeti.Text = "Ders programı yüklenemedi";
+                lblSiradaki.Text = OkulApi.HataMesaji(hata);
+            }
         }
         finally
         {

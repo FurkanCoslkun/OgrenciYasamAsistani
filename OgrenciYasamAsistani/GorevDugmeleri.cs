@@ -112,7 +112,9 @@ namespace OgrenciYasamAsistani
 
                     // Kayıt daha önce silinmişse eski satırı listeden kaldırmak için yine yenileriz.
                     if (!silme || yanit.StatusCode != HttpStatusCode.NotFound)
-                        yanit.EnsureSuccessStatusCode();
+                        await OkulApi.KontrolEt(yanit);
+
+                    if (liste.IsDisposed) return;
 
                     if (GorevDegisti != null)
                     {
@@ -123,8 +125,7 @@ namespace OgrenciYasamAsistani
                 catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException)
                 {
                     if (!bilgi.IsDisposed)
-                        bilgi.Text = silme ? "Görev silinemedi. Listeyi yeniden yükle."
-                            : "Görev güncellenemedi. Listeyi yeniden yükle.";
+                        bilgi.Text = OkulApi.HataMesaji(hata);
                 }
                 finally
                 {

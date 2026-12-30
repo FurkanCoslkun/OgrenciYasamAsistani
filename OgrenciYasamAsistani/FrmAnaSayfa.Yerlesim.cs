@@ -113,20 +113,15 @@ public partial class FrmAnaSayfa
         Ekle(planlar, Etiket("Bütçe ve birikim", AnaTema.Metin, 11, true), lstPlanlar);
         Ekle(alt, finans, planlar);
 
-        // Küçük pencerelerde kontrolleri sıkıştırmak yerine sayfayı kaydırırız.
+        // Dikey çubuk açıldığında tablo kalan genişliğe kendiliğinden sığar.
+        AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(710));
+        DpiChangedAfterParent += (_, _) => AutoScrollMinSize = new Size(0, LogicalToDeviceUnits(710));
         var ana = Bolum(48, 132, -35, -34, -31);
-        ana.Dock = DockStyle.None;
+        ana.Margin = Padding.Empty;
         ana.BackColor = AnaTema.Zemin;
         ana.Padding = new Padding(14, 6, 14, 10);
         Ekle(ana, ust, kartlar, ders, gorev, alt);
         Controls.Add(ana);
-        void Sigdir()
-        {
-            int boy = Math.Max(ClientSize.Height, LogicalToDeviceUnits(710));
-            ana.Size = new Size(ClientSize.Width, boy);
-        }
-        ClientSizeChanged += (_, _) => Sigdir();
-        Sigdir();
         ResumeLayout(true);
     }
 

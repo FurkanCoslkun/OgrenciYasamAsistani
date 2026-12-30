@@ -75,7 +75,7 @@ namespace OgrenciYasamAsistani
             catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
             {
                 if (!IsDisposed && !istek.IsCancellationRequested)
-                    lblGorevOzeti.Text = "Görevler yüklenemedi. Tekrar denemek için Ana Sayfa’yı yeniden aç.";
+                    lblGorevOzeti.Text = OkulApi.HataMesaji(hata);
             }
             finally
             {

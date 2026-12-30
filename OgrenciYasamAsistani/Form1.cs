@@ -76,6 +76,7 @@ public partial class Form1 : Form
         if (dersAdi.Length == 0)
         {
             lblDurum.Text = "Ders adını yaz.";
+            txtDersAdi.Focus();
             return;
         }
         int? devamsizlikLimiti = null;
@@ -84,6 +85,7 @@ public partial class Form1 : Form
             if (!int.TryParse(txtLimit.Text, out int limit) || limit < 0)
             {
                 lblDurum.Text = "Limit için sıfır veya pozitif bir tam sayı yaz.";
+                txtLimit.Focus();
                 return;
             }
             devamsizlikLimiti = limit;

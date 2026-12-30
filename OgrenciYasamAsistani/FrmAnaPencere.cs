@@ -9,6 +9,13 @@ namespace OgrenciYasamAsistani
         private Form? aktifSayfa;
         private readonly Panel sayfaAlani = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = AnaTema.Zemin };
         internal bool OturumKapatildi { get; private set; }
+        private readonly Label baglanti = new()
+        {
+            Dock = DockStyle.Right, Width = 190, AutoEllipsis = true,
+            TextAlign = ContentAlignment.MiddleCenter, Font = AnaTema.Yazi(9, true)
+        };
+        private readonly System.Windows.Forms.Timer kontrol = new() { Interval = 200 };
+        private long oturumYenilendi;
         private readonly Label profil = new() {
             Dock = DockStyle.Right, Width = 220, AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 0, 16, 0),
@@ -21,7 +28,13 @@ namespace OgrenciYasamAsistani
             UstCubuguHazirla();
             pnlIcerik.Controls.Add(sayfaAlani);
             MenuYerlesiminiHazirla();
-            Shown += async (_, _) => await ProfilYukleAsync();
+            kontrol.Tick += (_, _) => BaglantiyiGoster();
+            Disposed += (_, _) => kontrol.Dispose();
+            Shown += async (_, _) =>
+            {
+                kontrol.Start();
+                await ProfilYukleAsync();
+            };
             btnAnaSayfa.Click += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
             btnDonemler.Click += (_, _) => SayfaAc("Dönemler", () => new FrmDonemler(), btnDonemler);
             btnDevamsizlik.Click += (_, _) => SayfaAc("Devamsızlık", () => new FrmDevamsizlik(), btnDevamsizlik);
@@ -108,6 +121,7 @@ namespace OgrenciYasamAsistani
             lblBaslik.Appearance.Font = AnaTema.Yazi(15, true);
             lblBaslik.Appearance.ForeColor = AnaTema.Metin;
             cubuk.Controls.Add(lblBaslik);
+            cubuk.Controls.Add(baglanti);
             cubuk.Controls.Add(profil);
             cubuk.Controls.Add(cikis);
             Controls.Add(cubuk);
@@ -115,6 +129,37 @@ namespace OgrenciYasamAsistani
         }
 
         private sealed record Profil(string AdSoyad);
+
+        private void BaglantiyiGoster()
+        {
+            var durum = ApiBaglantisi.Durum;
+            if (durum.OturumBitti)
+            {
+                baglanti.ForeColor = AnaTema.Turuncu;
+                baglanti.Text = "Oturum süren doldu";
+                // Birden fazla sayfa aynı anda 401 döndürse bile tek pencere açılır.
+                if (durum.Bekliyor || ActiveForm != this || ApiBaglantisi.Eposta is not string adres) return;
+                kontrol.Stop();
+                using var giris = new FrmGiris(adres);
+                if (giris.ShowDialog(this) == DialogResult.OK)
+                {
+                    oturumYenilendi = Environment.TickCount64;
+                    _ = ProfilYukleAsync();
+                }
+                else
+                {
+                    OturumKapatildi = true;
+                    Close(); // Kaydedilmemiş kronometre varsa mevcut uyarı devreye girer.
+                }
+                if (!IsDisposed && !Disposing) kontrol.Start();
+                return;
+            }
+            baglanti.ForeColor = durum.Erisilemiyor ? AnaTema.Turuncu : AnaTema.Mavi;
+            baglanti.Text = durum.Bekliyor ? "İşlem sürüyor…" :
+                durum.Erisilemiyor ? "Sunucuya ulaşılamıyor" :
+                oturumYenilendi != 0 && Environment.TickCount64 - oturumYenilendi < 8000
+                    ? "Giriş yapıldı. Verileri yenile." : "";
+        }
 
         private async Task ProfilYukleAsync()
         {

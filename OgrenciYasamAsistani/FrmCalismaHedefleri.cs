@@ -48,6 +48,7 @@ public partial class FrmCalismaHedefleri : Form
             if (hedefDakika is < 1 or > 10080)
             {
                 lblDurum.Text = "Hedef 1 dakika ile 168 saat arasında olmalı.";
+                numSaat.Focus();
                 return;
             }
             var tarih = DateOnly.FromDateTime(dtHafta.Value);

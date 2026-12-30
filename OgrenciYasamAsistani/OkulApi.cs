@@ -33,24 +33,45 @@ internal static class OkulApi
         await KontrolEt(yanit);
     }
 
-    private static async Task KontrolEt(HttpResponseMessage yanit)
+    private sealed class IslemHatasi(string mesaj, System.Net.HttpStatusCode kod)
+        : HttpRequestException(mesaj, null, kod);
+
+    public static async Task KontrolEt(HttpResponseMessage yanit)
     {
         if (yanit.IsSuccessStatusCode) return;
-        if (yanit.Content.Headers.ContentType?.MediaType == "text/plain" && (int)yanit.StatusCode < 500)
-            throw new HttpRequestException(await yanit.Content.ReadAsStringAsync(), null, yanit.StatusCode);
-        throw new HttpRequestException(yanit.StatusCode == System.Net.HttpStatusCode.NotFound
-            ? "Kayıt bulunamadı. Listeyi yenile."
-            : "İşlem yapılamadı. Girdiğin bilgileri ve API'yi kontrol et.", null, yanit.StatusCode);
+        if ((int)yanit.StatusCode is 400 or 409 && yanit.Content.Headers.ContentType?.MediaType == "text/plain")
+        {
+            var mesaj = (await yanit.Content.ReadAsStringAsync()).Trim();
+            if (mesaj.Length is > 0 and <= 240)
+                throw new IslemHatasi(mesaj, yanit.StatusCode);
+        }
+        yanit.EnsureSuccessStatusCode();
     }
 
+    public static string HataMesaji(Exception hata) => hata switch
+    {
+        IslemHatasi => hata.Message,
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.Unauthorized } => "Oturum süren doldu. Girişten sonra tekrar dene.",
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden } => "Bu işlem için yetkin yok.",
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound } => "Kayıt bulunamadı. Listeyi yenile.",
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.Conflict } => "Kayıt değişmiş olabilir. Listeyi yenile.",
+        HttpRequestException { StatusCode: System.Net.HttpStatusCode.BadRequest } => "Girdiğin bilgileri ve seçtiğin tarihleri kontrol et.",
+        HttpRequestException { StatusCode: not null } => "Sunucu işlemi tamamlayamadı. Biraz sonra tekrar dene.",
+        OperationCanceledException => "Yanıt gecikti. Tekrar denemeden önce kayıtları kontrol et.",
+        JsonException => "Sunucudan eksik veya geçersiz veri geldi. Tekrar dene.",
+        _ => "Sunucuya ulaşılamadı. API’yi başlatıp tekrar dene."
+    };
+
     public static bool Onayla(Form ekran, string ad) =>
-        XtraMessageBox.Show(ekran, $"“{ad}” silinsin mi?", "Silme onayı",
+        XtraMessageBox.Show(ekran, $"“{ad}” kaydı silinsin mi?\n\nBu işlem geri alınamaz.", "Silme onayı",
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
     public static async Task Calistir(Form ekran, Label bilgi, Func<Task> islem)
     {
         if (!ekran.Enabled || ekran.IsDisposed) return;
         ekran.Enabled = false; // Yanıt gelmeden aynı işlemin tekrar gönderilmesini önler.
+        ekran.UseWaitCursor = true;
+        bilgi.ForeColor = AnaTema.Metin;
         bilgi.Text = "İşlem sürüyor…";
         try
         {
@@ -59,12 +80,18 @@ internal static class OkulApi
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
             if (!ekran.IsDisposed)
-                bilgi.Text = hata is HttpRequestException { StatusCode: not null }
-                    ? hata.Message : "API yanıtı alınamadı. Bağlantıyı kontrol edip listeyi yenile.";
+            {
+                bilgi.ForeColor = Color.Firebrick;
+                bilgi.Text = HataMesaji(hata);
+            }
         }
         finally
         {
-            if (!ekran.IsDisposed) ekran.Enabled = true;
+            if (!ekran.IsDisposed)
+            {
+                ekran.UseWaitCursor = false;
+                ekran.Enabled = true;
+            }
         }
     }
 }

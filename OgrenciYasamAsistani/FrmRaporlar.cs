@@ -147,17 +147,13 @@ public sealed class FrmRaporlar : Form
             bilgi.Text = $"{donem}    •    {sonuc.Bilgi}";
         }
         catch (OperationCanceledException) when (istek.IsCancellationRequested) { }
-        catch (HttpRequestException hata) when (hata.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-        {
-            bilgi.Text = "Oturum süresi doldu. Tekrar giriş yap.";
-        }
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
-            bilgi.Text = "Rapor verileri alınamadı. API bağlantısını kontrol edip tekrar dene.";
+            if (!IsDisposed && !istek.IsCancellationRequested) bilgi.Text = OkulApi.HataMesaji(hata);
         }
-        catch (Exception hata)
+        catch (Exception)
         {
-            bilgi.Text = "Rapor oluşturulamadı. " + hata.Message;
+            if (!IsDisposed) bilgi.Text = "Rapor hazırlanamadı. Rapor türünü ve tarihi kontrol edip tekrar dene.";
         }
         finally
         {
@@ -203,9 +199,11 @@ public sealed class FrmRaporlar : Form
             rapor.ExportToPdf(dosya.FileName);
             bilgi.Text = "PDF kaydedildi. " + dosya.FileName;
         }
-        catch (Exception hata)
+        catch (Exception)
         {
-            XtraMessageBox.Show(this, hata.Message, "Çıktı alınamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            var mesaj = pdfKaydet ? "PDF kaydedilemedi. Dosya açıksa kapat veya başka bir klasör seç."
+                : "Yazdırma başlatılamadı. Yazıcı bağlantısını kontrol et.";
+            XtraMessageBox.Show(this, mesaj, "Çıktı alınamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

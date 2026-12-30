@@ -25,6 +25,7 @@ public class FrmHesapTransferleri : Form
                 if (kaynak.EditValue is not int k || hedef.EditValue is not int h || k == h)
                     throw new ArgumentException("İki farklı hesap seç. Hesapları Hesaplarım ekranından ekleyebilirsin.");
                 if (tutar.Value <= 0) throw new ArgumentException("Sıfırdan büyük bir tutar gir.");
+                if (tarih.Value.Date > DateTime.Today) throw new ArgumentException("Transfer için bugünü veya geçmiş bir tarihi seç.");
                 return new { KaynakHesapId = k, HedefHesapId = h, Tarih = DateOnly.FromDateTime(tarih.Value),
                     Tutar = tutar.Value, Aciklama = aciklama.Text.Trim() };
             },

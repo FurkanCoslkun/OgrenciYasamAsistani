@@ -30,6 +30,7 @@ public class FrmGelirGider : Form
                 if (hesap.EditValue is not int h) throw new ArgumentException("Hesap seç. Henüz hesabın yoksa Hesaplarım'dan ekle.");
                 if (kategori.EditValue is not int k) throw new ArgumentException("Gelir veya gider kategorisi seç.");
                 if (tutar.Value <= 0) throw new ArgumentException("Sıfırdan büyük bir tutar gir.");
+                if (tarih.Value.Date > DateTime.Today) throw new ArgumentException("İşlem için bugünü veya geçmiş bir tarihi seç.");
                 return new { FinansHesabiId = h, GelirGiderKategoriId = k, Tarih = DateOnly.FromDateTime(tarih.Value),
                     Tutar = tutar.Value, Aciklama = aciklama.Text.Trim() };
             },

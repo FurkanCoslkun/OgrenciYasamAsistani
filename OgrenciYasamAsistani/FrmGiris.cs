@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
+using System.Net.Mail;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DevExpress.XtraEditors;
@@ -81,6 +81,17 @@ public sealed class FrmGiris : XtraForm
         gonder.Click += async (_, _) => await Gonder();
         ModDegistir(false);
         ResumeLayout(true);
+    }
+
+    internal FrmGiris(string mevcutEposta) : this()
+    {
+        baslik.Text = "Yeniden giriş yap";
+        aciklama.Text = "Oturum süren doldu. Şifreni girince açık sayfaların korunur. Son işlemin tekrarlanmaz.";
+        email.Text = mevcutEposta;
+        email.Properties.ReadOnly = true;
+        degistir.Visible = false;
+        ActiveControl = sifre;
+        mesaj.Text = "Pencereyi kapatırsan oturumdan çıkılır.";
     }
 
     private void Bosluk()
@@ -184,24 +195,34 @@ public sealed class FrmGiris : XtraForm
         if (bekliyor) return;
         mesaj.ForeColor = Color.Firebrick;
         string adres = email.Text.Trim();
-        if (adres.Length == 0 || string.IsNullOrWhiteSpace(sifre.Text) ||
-            (kayitModu && string.IsNullOrWhiteSpace(ad.Text)))
+        void Uyar(TextEdit kutu, string metin)
         {
-            mesaj.Text = "Lütfen tüm alanları doldur.";
+            mesaj.Text = metin;
+            kutu.Focus();
+        }
+        if (kayitModu && string.IsNullOrWhiteSpace(ad.Text)) { Uyar(ad, "Adını ve soyadını gir."); return; }
+        if (!MailAddress.TryCreate(adres, out var posta) || posta.Address != adres)
+        {
+            Uyar(email, "Geçerli bir e-posta adresi gir. Örnek: ad@okul.edu.tr");
             return;
         }
-        if (kayitModu && sifre.Text != tekrar.Text)
+        if (string.IsNullOrWhiteSpace(sifre.Text)) { Uyar(sifre, "Şifreni gir."); return; }
+        if (kayitModu && (sifre.Text.Length < 10 || !sifre.Text.Any(char.IsAsciiLetterUpper) ||
+            !sifre.Text.Any(char.IsAsciiLetterLower) || !sifre.Text.Any(char.IsAsciiDigit) ||
+            !sifre.Text.Any(c => !char.IsAsciiLetterOrDigit(c))))
         {
-            mesaj.Text = "Şifreler eşleşmiyor.";
+            Uyar(sifre, "En az 10 karakter, büyük ve küçük harf, rakam ve özel karakter kullan.");
             return;
         }
+        if (kayitModu && sifre.Text != tekrar.Text) { Uyar(tekrar, "Şifreler eşleşmiyor. Tekrar kontrol et."); return; }
 
         bekliyor = true;
         alanlar.Enabled = false;
-        mesaj.Text = "İşlem sürüyor…";
+        mesaj.ForeColor = AnaTema.Soluk;
+        mesaj.Text = kayitModu ? "Hesap oluşturuluyor…" : "Giriş yapılıyor…";
         try
         {
-            var istemci = ApiBaglantisi.Istemci;
+            var istemci = ApiBaglantisi.Giris;
             using var yanit = kayitModu
                 ? await istemci.PostAsJsonAsync("api/kullanici/kayit",
                     new { adSoyad = ad.Text.Trim(), email = adres, sifre = sifre.Text })
@@ -209,6 +230,7 @@ public sealed class FrmGiris : XtraForm
             if (IsDisposed || !Visible) return;
             if (!yanit.IsSuccessStatusCode)
             {
+                mesaj.ForeColor = Color.Firebrick;
                 mesaj.Text = yanit.StatusCode switch
                 {
                     HttpStatusCode.Unauthorized => "E-posta veya şifre hatalı ya da hesap geçici olarak kilitli.",
@@ -216,7 +238,7 @@ public sealed class FrmGiris : XtraForm
                     HttpStatusCode.BadRequest when yanit.Content.Headers.ContentType?.MediaType == "text/plain"
                         => await yanit.Content.ReadAsStringAsync(),
                     HttpStatusCode.BadRequest => "E-posta adresini ve girdiğin bilgileri kontrol et.",
-                    _ => "İşlem başarısız. API ve veritabanı bağlantısını kontrol et."
+                    _ => "Sunucu işlemi tamamlayamadı. Biraz sonra tekrar dene."
                 };
                 return;
             }
@@ -231,13 +253,14 @@ public sealed class FrmGiris : XtraForm
             var oturum = await yanit.Content.ReadFromJsonAsync<Oturum>();
             if (IsDisposed || !Visible) return;
             if (string.IsNullOrWhiteSpace(oturum?.AccessToken)) throw new JsonException();
-            // Ortak istemci bundan sonraki API isteklerine token'ı ekler. Diske yazılmaz.
-            istemci.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", oturum.AccessToken);
+            ApiBaglantisi.OturumAc(adres, oturum.AccessToken);
             DialogResult = DialogResult.OK;
         }
         catch (Exception hata) when (hata is HttpRequestException or OperationCanceledException or JsonException)
         {
-            if (!IsDisposed) mesaj.Text = "API yanıtı alınamadı. API'nin çalıştığını kontrol et.";
+            if (IsDisposed) return;
+            mesaj.ForeColor = Color.Firebrick;
+            mesaj.Text = OkulApi.HataMesaji(hata);
         }
         finally
         {
