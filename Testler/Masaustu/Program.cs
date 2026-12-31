@@ -12,11 +12,17 @@ internal static class MasaustuTestleri
         {
             Console.OutputEncoding = Encoding.UTF8;
             ApplicationConfiguration.Initialize();
+            var pazartesi = new DateOnly(2026, 12, 28);
+            Kontrol(Enumerable.Range(0, 7).All(gun => Hafta.Pazartesi(pazartesi.AddDays(gun)) == pazartesi)
+                && Hafta.Pazartesi(pazartesi.AddDays(7)) == new DateOnly(2027, 1, 4), "Yıl değişiminde hafta sınırı");
             var dersler = new List<HaftalikCalisma> {
                 new(1, "Matematik", "Güz", 1, 60, 7200, 7200),
                 new(2, "Fizik", "Güz", 2, 60, 0, 0)
             };
             Kontrol(CalismaOzeti.Hafta(dersler).Contains("%50"), "Hedefler arası süre taşınmıyor");
+            Kontrol(CalismaOzeti.Toplamlar(dersler) == (7200, 7200, 3600)
+                && CalismaOzeti.Hafta(dersler, kalanGoster: true).EndsWith("1 sa"), "Ana sayfa ve raporun hedef hesabı");
+            Kontrol(CalismaOzeti.Toplamlar([]) == (0, 0, 0), "Boş haftanın toplamları");
             Kontrol(dersler[0].Kalan == "Tamamlandı" && dersler[1].Kalan == "1 sa", "Hedefe kalan süre");
             Kontrol(CalismaOzeti.Sure(90061) == "25 sa 1 dk 1 sn", "24 saati aşan haftalık toplam");
             var dev = new DevamsizlikOzeti { DersAdi = "Matematik" };

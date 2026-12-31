@@ -5,12 +5,17 @@ using DevExpress.XtraEditors;
 
 namespace OgrenciYasamAsistani;
 
-// Okul ekranlarında aynı istek ve hata yönetimini kullanırız.
+// Liste yükleme, kayıt işlemleri ve sunucu hataları tüm ekranlarda ortaktır.
 internal static class OkulApi
 {
-    public static async Task<List<T>> Liste<T>(string adres) =>
-        await ApiBaglantisi.Istemci.GetFromJsonAsync<List<T>>(adres)
-            ?? throw new JsonException();
+    public static async Task<List<T>> Liste<T>(string adres, CancellationToken iptal = default) =>
+        await ApiBaglantisi.Istemci.GetFromJsonAsync<List<T>>(adres, iptal) ?? throw new JsonException();
+
+    public static Task<List<HaftalikGorevSatiri>> GunlukGorevler(DateOnly tarih, CancellationToken iptal) =>
+        Liste<HaftalikGorevSatiri>(FormattableString.Invariant($"api/gorevler/gunluk?tarih={tarih:yyyy-MM-dd}"), iptal);
+
+    public static Task<List<HaftalikGorevSatiri>> HaftalikGorevler(DateOnly pazartesi, CancellationToken iptal) =>
+        Liste<HaftalikGorevSatiri>(FormattableString.Invariant($"api/gorevler/haftalik?pazartesi={pazartesi:yyyy-MM-dd}"), iptal);
 
     public static async Task Kaydet(string adres, int? id, object veri)
     {

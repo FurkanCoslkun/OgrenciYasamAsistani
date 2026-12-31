@@ -1,4 +1,7 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +14,16 @@ internal static class ModelTestleri
     // Sorguları SQL'e çevirir, bağlantı açmaz. Canlı iki hesap testi Senaryolar'dadır.
     public static void Calistir(IServiceProvider servisler)
     {
+        // Yeni bir ekran için eklenen API işlemi yanlışlıkla herkese açık kalmasın.
+        var islemler = servisler.GetRequiredService<IActionDescriptorCollectionProvider>()
+            .ActionDescriptors.Items.OfType<ControllerActionDescriptor>();
+        var acik = islemler.Where(i => !i.EndpointMetadata.OfType<IAuthorizeData>().Any()
+                || i.EndpointMetadata.OfType<IAllowAnonymous>().Any())
+            .Select(i => $"{i.ControllerName}.{i.ActionName}").Order().ToArray();
+        if (!acik.SequenceEqual(["Kullanici.Giris", "Kullanici.Kayit"]))
+            throw new Exception("Oturum gerektirmeyen API işlemleri: " + string.Join(", ", acik));
+        Console.WriteLine("Geçti: yalnızca giriş ve kayıt işlemleri oturumsuz erişime açık.");
+
         var oturum = servisler.GetRequiredService<IHttpContextAccessor>();
         try
         {

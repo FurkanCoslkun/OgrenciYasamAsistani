@@ -4,7 +4,6 @@ using DevExpress.XtraReports.UI;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace OgrenciYasamAsistani;
@@ -76,7 +75,7 @@ public sealed class FrmRaporlar : Form
         rapor = null;
         pdf.Enabled = yazdir.Enabled = eposta.Enabled = false;
         var gun = DateOnly.FromDateTime(tarih.DateTime);
-        pazartesi = gun.AddDays(-(((int)gun.DayOfWeek + 6) % 7));
+        pazartesi = Hafta.Pazartesi(gun);
         tarih.Visible = Secim is RaporTuru.Plan or RaporTuru.Calisma or RaporTuru.Butce;
         donem = Secim switch
         {
@@ -87,10 +86,6 @@ public sealed class FrmRaporlar : Form
         bilgi.Text = donem;
     }
 
-    // Tüm raporlar giriş yapan öğrencinin API oturumunu kullanır.
-    private static async Task<List<T>> Oku<T>(string adres, CancellationToken iptal) =>
-        await ApiBaglantisi.Istemci.GetFromJsonAsync<List<T>>(adres, iptal) ?? throw new JsonException();
-
     private async Task<(XtraReport Rapor, string Dosya, string Bilgi)> HazirlaAsync(CancellationToken iptal)
     {
         var gun = tarih.DateTime;
@@ -98,24 +93,24 @@ public sealed class FrmRaporlar : Form
         {
             case RaporTuru.Plan:
                 var hafta = pazartesi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                var liste = await Oku<HaftalikGorevSatiri>($"api/gorevler/haftalik?pazartesi={hafta}", iptal);
+                var liste = await OkulApi.HaftalikGorevler(pazartesi, iptal);
                 return (new HaftalikPlanRaporu(pazartesi, liste), $"Haftalik-Plan-{hafta}",
                     liste.Count == 0 ? "Bu hafta için görev yok." : $"{liste.Count} görev tarihi listelendi.");
             case RaporTuru.Calisma:
-                var calisma = await Oku<HaftalikCalisma>(CalismaOzeti.Adres(gun), iptal);
+                var calisma = await OkulApi.Liste<HaftalikCalisma>(CalismaOzeti.Adres(gun), iptal);
                 return (RaporIcerikleri.Calisma(calisma, donem), $"Calisma-{pazartesi:yyyy-MM-dd}", $"{calisma.Count} ders");
             case RaporTuru.Devamsizlik:
-                var dersler = await Oku<DevamsizlikOzeti>("api/devamsizlik/ozet", iptal);
+                var dersler = await OkulApi.Liste<DevamsizlikOzeti>("api/devamsizlik/ozet", iptal);
                 return (RaporIcerikleri.Devamsizlik(dersler, donem), $"Devamsizlik-{DateTime.Today:yyyy-MM-dd}", $"{dersler.Count} ders");
             case RaporTuru.Butce:
                 var ilk = new DateTime(gun.Year, gun.Month, 1);
                 var son = ilk.AddDays(DateTime.DaysInMonth(gun.Year, gun.Month) - 1);
-                var butceler = await Oku<ButceSatiri>($"api/finans/butceler?yil={gun.Year}&ay={gun.Month}", iptal);
-                var islemler = await Oku<IslemSatiri>(FormattableString.Invariant(
+                var butceler = await OkulApi.Liste<ButceSatiri>($"api/finans/butceler?yil={gun.Year}&ay={gun.Month}", iptal);
+                var islemler = await OkulApi.Liste<IslemSatiri>(FormattableString.Invariant(
                     $"api/finans/islemler?baslangic={ilk:yyyy-MM-dd}&bitis={son:yyyy-MM-dd}"), iptal);
                 return (RaporIcerikleri.Butce(butceler, islemler, donem), $"Butce-{gun:yyyy-MM}", $"{butceler.Count} bütçe");
             case RaporTuru.Birikim:
-                var hedefler = await Oku<BirikimSatiri>("api/finans/birikimler", iptal);
+                var hedefler = await OkulApi.Liste<BirikimSatiri>("api/finans/birikimler", iptal);
                 return (RaporIcerikleri.Birikim(hedefler, donem), $"Birikim-{DateTime.Today:yyyy-MM-dd}", $"{hedefler.Count} hedef");
             default:
                 throw new InvalidOperationException("Rapor türü seçilmedi.");

@@ -1,5 +1,4 @@
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using DevExpress.XtraEditors;
 
@@ -57,10 +56,9 @@ namespace OgrenciYasamAsistani
 
             try
             {
-                var gorevler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikGorevSatiri>>(
+                var gorevler = await OkulApi.Liste<HaftalikGorevSatiri>(
                     $"api/gorevler/liste?filtre={filtre}", istek.Token);
                 if (IsDisposed || istek.IsCancellationRequested) return;
-                if (gorevler is null) throw new JsonException("Görev listesi alınamadı.");
 
                 lstGorevler.DataSource = gorevler;
                 lblDurum.Text = gorevler.Count == 0 ? "Bu filtrede görev yok."

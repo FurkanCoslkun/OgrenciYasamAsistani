@@ -170,12 +170,7 @@ Content-Type: application/json
 }
 
 ###
-
-GET {{OgrenciYasamAsistani.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
-POST http://localhost:5246/api/dersler
+POST {{OgrenciYasamAsistani.Api_HostAddress}}/api/dersler
 Authorization: Bearer {{giris.response.body.$.accessToken}}
 Content-Type: application/json
 

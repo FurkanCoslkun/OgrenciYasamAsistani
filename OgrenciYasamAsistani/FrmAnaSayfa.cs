@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace OgrenciYasamAsistani
@@ -47,7 +46,6 @@ namespace OgrenciYasamAsistani
             // Aynı tarihi ekranda Türkçe, API isteğinde yıl-ay-gün biçiminde kullanır.
             var bugun = DateTime.Today;
             lblTarih.Text = bugun.ToString("d MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"));
-            string tarih = bugun.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             lstBugunkuGorevler.DataSource = null;
             lblGorevOzeti.Text = "Görevler yükleniyor…";
             gorevSayisi.Text = "—";
@@ -56,12 +54,10 @@ namespace OgrenciYasamAsistani
 
             try
             {
-                var gorevler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikGorevSatiri>>(
-                    $"api/gorevler/gunluk?tarih={tarih}", istek.Token);
+                var gorevler = await OkulApi.GunlukGorevler(DateOnly.FromDateTime(bugun), istek.Token);
 
                 // Eski bir istek geç dönerse yeni listeyi değiştirmesin.
                 if (IsDisposed || istek.IsCancellationRequested) return;
-                if (gorevler is null) throw new JsonException("Görev listesi alınamadı.");
 
                 lstBugunkuGorevler.DataSource = gorevler;
                 int tamamlanan = gorevler.Count(g => g.TamamlandiMi);

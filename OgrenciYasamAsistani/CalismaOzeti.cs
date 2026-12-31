@@ -9,16 +9,18 @@ internal record HaftalikCalisma(int DersId, string DersAdi, string? DonemAdi, in
     int HedefDakika, long GunSaniye, long HaftaSaniye)
 {
     public string Ders => DonemAdi == null ? DersAdi : $"{DersAdi} · {DonemAdi}";
-    public string Hedef => HedefId == null ? "Belirlenmedi" : CalismaOzeti.Sure(HedefDakika * 60);
+    internal long HedefSaniye => HedefDakika * 60L;
+    public string Hedef => HedefId == null ? "Belirlenmedi" : CalismaOzeti.Sure(HedefSaniye);
     public string Calisilan => CalismaOzeti.Sure(HaftaSaniye);
-    public string Kalan => HedefId == null ? "—" : HaftaSaniye >= HedefDakika * 60
-        ? "Tamamlandı" : CalismaOzeti.Sure(HedefDakika * 60 - HaftaSaniye);
-    public int Yuzde => CalismaOzeti.Yuzde(HaftaSaniye, HedefDakika * 60);
+    public string Kalan => HedefId == null ? "—" : HaftaSaniye >= HedefSaniye
+        ? "Tamamlandı" : CalismaOzeti.Sure(HedefSaniye - HaftaSaniye);
+    public int Yuzde => CalismaOzeti.Yuzde(HaftaSaniye, HedefSaniye);
 }
 
 internal static class CalismaOzeti
 {
-    public static string Adres(DateTime tarih) => $"api/calismalar/haftalik?tarih={tarih:yyyy-MM-dd}";
+    public static string Adres(DateTime tarih) =>
+        FormattableString.Invariant($"api/calismalar/haftalik?tarih={tarih:yyyy-MM-dd}");
 
     // Süre 24 saati aşabildiği için haftalık toplamda saatleri sıfırlamayız.
     public static string Sure(long saniye)
@@ -33,14 +35,21 @@ internal static class CalismaOzeti
     public static int Yuzde(long sure, long hedef) =>
         hedef == 0 ? 0 : (int)(Math.Min(sure, hedef) * 100 / hedef);
 
-    public static string Hafta(List<HaftalikCalisma> dersler)
+    public static (long Toplam, long Hedef, long Ilerleme) Toplamlar(List<HaftalikCalisma> dersler)
     {
-        long toplam = dersler.Sum(d => d.HaftaSaniye);
-        long hedef = dersler.Sum(d => d.HedefDakika * 60L);
+        // Bir dersteki fazla çalışma diğer dersin eksiğini kapatmaz.
+        return (dersler.Sum(d => d.HaftaSaniye), dersler.Sum(d => d.HedefSaniye),
+            dersler.Sum(d => Math.Min(d.HaftaSaniye, d.HedefSaniye)));
+    }
+
+    public static string Hafta(List<HaftalikCalisma> dersler, bool kalanGoster = false)
+    {
+        var (toplam, hedef, ilerleme) = Toplamlar(dersler);
         if (hedef == 0) return $"Haftalık çalışma   {Sure(toplam)}   ·   Hedef belirlenmedi";
 
-        // Bir dersteki fazladan çalışma başka bir dersin hedefini tamamlamaz.
-        long ilerleme = dersler.Sum(d => Math.Min(d.HaftaSaniye, d.HedefDakika * 60L));
-        return $"Haftalık çalışma   {Sure(toplam)}   ·   Hedef   {Sure(hedef)}   ·   İlerleme   %{Yuzde(ilerleme, hedef)}";
+        var ozet = $"Haftalık çalışma   {Sure(toplam)}   ·   Hedef   {Sure(hedef)}   ·   İlerleme   %{Yuzde(ilerleme, hedef)}";
+        if (kalanGoster)
+            ozet += Environment.NewLine + "Hedefler için kalan süre   " + Sure(hedef - ilerleme);
+        return ozet;
     }
 }

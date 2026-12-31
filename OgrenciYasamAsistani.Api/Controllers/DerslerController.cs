@@ -8,14 +8,14 @@ namespace OgrenciYasamAsistani.Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("api/dersler")] // Tarayıcıdan erişeceğimiz adres.
+    [Route("api/dersler")]
     public class DerslerController : ControllerBase
     {
         private readonly AppDbContext _context;
 
         public DerslerController(AppDbContext context)
         {
-            _context = context; // Program.cs'te tanıttığımız AppDbContext'i alırız.
+            _context = context;
         }
 
         [HttpGet] // Bu metot GET isteği geldiğinde çalışır.

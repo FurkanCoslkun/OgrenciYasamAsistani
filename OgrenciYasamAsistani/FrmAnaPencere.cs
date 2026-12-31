@@ -38,7 +38,7 @@ namespace OgrenciYasamAsistani
             btnAnaSayfa.Click += (_, _) => SayfaAc("Ana Sayfa", () => new FrmAnaSayfa(), btnAnaSayfa);
             btnDonemler.Click += (_, _) => SayfaAc("Dönemler", () => new FrmDonemler(), btnDonemler);
             btnDevamsizlik.Click += (_, _) => SayfaAc("Devamsızlık", () => new FrmDevamsizlik(), btnDevamsizlik);
-            btnDersler.Click += (_, _) => SayfaAc("Dersler", () => new Form1(), btnDersler);
+            btnDersler.Click += (_, _) => SayfaAc("Dersler", () => new FrmDersler(), btnDersler);
             btnDersProgrami.Click += (_, _) => SayfaAc("Ders Programı", () => new FrmDersProgrami(), btnDersProgrami);
             btnKaynaklar.Click += (_, _) => SayfaAc("Ders Kaynakları", () => new FrmDersKaynaklari(), btnKaynaklar);
             btnTakvim.Click += (_, _) => SayfaAc("Takvim", () => new FrmTakvim(), btnTakvim);
@@ -176,7 +176,7 @@ namespace OgrenciYasamAsistani
 
         private void SayfaAc(string baslik, Func<Form> olustur, SimpleButton secilenDugme)
         {
-            // Her ekranı bir kez oluştururuz; geçişte yazılan bilgiler kaybolmaz.
+            // Ekranlar arasında geçiş yaparken girilen bilgileri korumak için formu yeniden kullanırız.
             if (!sayfalar.TryGetValue(baslik, out var sayfa))
             {
                 sayfa = olustur();

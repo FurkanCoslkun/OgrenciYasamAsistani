@@ -1,12 +1,12 @@
 namespace OgrenciYasamAsistani;
 
-public partial class Form1 : Form
+public partial class FrmDersler : Form
 {
     private List<DersListesiSatiri> dersler = new();
     private int? duzenlenenId;
     private DersListesiSatiri? Secili => lstDersler.SelectedItem as DersListesiSatiri;
 
-    public Form1()
+    public FrmDersler()
     {
         InitializeComponent();
         lstDersler.DisplayMember = nameof(DersListesiSatiri.Ozet);

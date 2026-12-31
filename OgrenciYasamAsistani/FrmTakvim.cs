@@ -2,7 +2,6 @@ using DevExpress.Utils;
 using DevExpress.XtraEditors.Calendar;
 using System.Globalization;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace OgrenciYasamAsistani
@@ -59,10 +58,8 @@ namespace OgrenciYasamAsistani
             lblDers.Text = "Dersler yükleniyor…";
             try
             {
-                var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<DersListesiSatiri>>(
-                    "api/dersler", istek.Token);
+                var dersler = await OkulApi.Liste<DersListesiSatiri>("api/dersler", istek.Token);
                 if (IsDisposed || istek.IsCancellationRequested) return;
-                if (dersler is null) throw new JsonException("Ders listesi alınamadı.");
 
                 // 0 yalnızca seçim kutusundaki Kişisel seçeneğidir. API'ye null gönderilir.
                 int secim = cmbDers.EditValue is int id ? id : 0;
@@ -110,9 +107,8 @@ namespace OgrenciYasamAsistani
                 await Task.Delay(150, istek.Token);
                 string adres = FormattableString.Invariant(
                     $"api/gorevler/takvim-ozeti?baslangic={baslangic:yyyy-MM-dd}&bitis={bitis:yyyy-MM-dd}");
-                var gunler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<TakvimGunOzeti>>(adres, istek.Token);
+                var gunler = await OkulApi.Liste<TakvimGunOzeti>(adres, istek.Token);
                 if (IsDisposed || istek.IsCancellationRequested) return;
-                if (gunler is null) throw new JsonException("Takvim özeti alınamadı.");
 
                 gunOzetleri = gunler.ToDictionary(gun => gun.Tarih);
                 lblRenkler.Text = $"<color={ColorTranslator.ToHtml(BekleyenRengi)}>● Bekleyen</color>   " +
@@ -193,12 +189,9 @@ namespace OgrenciYasamAsistani
                 if (!tarihler.Contains(tarih)) tarih = tarihler.Min;
                 lblSecilenTarih.Text = tarih.ToString("d MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"));
 
-                string gun = tarih.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                var gorevler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikGorevSatiri>>(
-                    $"api/gorevler/gunluk?tarih={gun}", istek.Token);
+                var gorevler = await OkulApi.GunlukGorevler(tarih, istek.Token);
 
                 if (IsDisposed || istek.IsCancellationRequested) return;
-                if (gorevler is null) throw new JsonException("Görev listesi alınamadı.");
 
                 lstSecilenGunGorevleri.DataSource = gorevler;
                 lblGorevDurumu.Text = gorevler.Count == 0
@@ -245,11 +238,7 @@ namespace OgrenciYasamAsistani
             lblSecimBilgisi.Text = "Görev kaydediliyor…";
             try
             {
-                using var yanit = await ApiBaglantisi.Istemci.PostAsJsonAsync(
-                    "api/gorevler", new { baslik, tarihler, dersId });
-                if (IsDisposed) return;
-
-                await OkulApi.KontrolEt(yanit);
+                await OkulApi.Kaydet("api/gorevler", null, new { baslik, tarihler, dersId });
                 if (IsDisposed) return;
 
                 txtGorevBasligi.Text = string.Empty;

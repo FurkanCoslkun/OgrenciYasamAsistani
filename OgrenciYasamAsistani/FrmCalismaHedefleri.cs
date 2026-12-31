@@ -86,7 +86,7 @@ public partial class FrmCalismaHedefleri : Form
     private async Task Yukle(string? mesaj = null)
     {
         var tarih = dtHafta.Value.Date;
-        var pazartesi = tarih.AddDays(-(((int)tarih.DayOfWeek + 6) % 7));
+        var pazartesi = Hafta.Pazartesi(DateOnly.FromDateTime(tarih));
         btnOnceki.Enabled = tarih.AddDays(-7) >= dtHafta.MinDate;
         btnSonraki.Enabled = tarih.AddDays(7) <= dtHafta.MaxDate;
         lblHafta.Text = $"{pazartesi:dd MMMM yyyy}  –  {pazartesi.AddDays(6):dd MMMM yyyy}";

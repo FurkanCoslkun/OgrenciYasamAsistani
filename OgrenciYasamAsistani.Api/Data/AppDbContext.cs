@@ -1,11 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;       
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using System.Security.Claims;
 using OgrenciYasamAsistani.Api.Models;
 
-namespace OgrenciYasamAsistani.Api.Data    
+namespace OgrenciYasamAsistani.Api.Data
 {
-    // Öğrencilerin ayrı hesapları olacak. Şimdilik farklı kullanıcı rolleri gerekmiyor.
+    // Identity hesaplarını ve öğrenciye ait kayıtları aynı veritabanında tutar.
     public class AppDbContext : IdentityUserContext<Kullanici, int>
     {
         private readonly IHttpContextAccessor _http;
@@ -20,7 +20,7 @@ namespace OgrenciYasamAsistani.Api.Data
         public int KullaniciId => int.TryParse(_http.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier),
             out var id) && id > 0 ? id : throw new InvalidOperationException("Kullanıcı oturumu bulunamadı.");
 
-        public DbSet<Ders> Dersler => Set<Ders>(); // Ders kayıtlarını sorgulamak ve eklemek için kullanacağımız özellik.
+        public DbSet<Ders> Dersler => Set<Ders>();
         public DbSet<Gorev> Gorevler => Set<Gorev>();
         public DbSet<GorevTarihi> GorevTarihleri => Set<GorevTarihi>();
         public DbSet<Donem> Donemler => Set<Donem>();

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace OgrenciYasamAsistani
@@ -13,9 +12,9 @@ namespace OgrenciYasamAsistani
 
         public FrmHaftalikPlan()
         {
-            InitializeComponent(); // Tasarım dosyasındaki kontrolleri oluşturur.
+            InitializeComponent();
             var bugun = DateOnly.FromDateTime(DateTime.Today);
-            pazartesi = bugun.AddDays(-(((int)bugun.DayOfWeek + 6) % 7));
+            pazartesi = Hafta.Pazartesi(bugun);
             lstHaftalikGorevler.DisplayMember = nameof(HaftalikGorevSatiri.Ozet);
             GorevDugmeleri.Bagla(lstHaftalikGorevler, btnGorevDurumu, btnDuzenle, btnSil,
                 lblDurum, GorevleriYukleAsync);
@@ -49,11 +48,8 @@ namespace OgrenciYasamAsistani
             btnOncekiHafta.Enabled = btnSonrakiHafta.Enabled = btnYenile.Enabled = false;
             try
             {
-                string tarih = pazartesi.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                var gorevler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikGorevSatiri>>(
-                    $"api/gorevler/haftalik?pazartesi={tarih}", istek.Token);
+                var gorevler = await OkulApi.HaftalikGorevler(pazartesi, istek.Token);
                 if (IsDisposed || istek.IsCancellationRequested || yukleme != istek) return;
-                if (gorevler is null) throw new JsonException("Görev listesi alınamadı.");
                 lstHaftalikGorevler.DataSource = gorevler;
                 lblDurum.Text = gorevler.Count == 0
                     ? "Bu hafta için görev yok. Takvimden görev ekleyebilirsin."

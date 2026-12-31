@@ -43,7 +43,6 @@ namespace OgrenciYasamAsistani.Api.Controllers
             [FromQuery] DateOnly? tarih,
             CancellationToken iptal)
         {
-            // Tarih gönderilmediyse 400 Bad Request döndürür.
             if (tarih is null)
                 return BadRequest("Geçerli bir tarih gönder.");
 
@@ -119,7 +118,7 @@ namespace OgrenciYasamAsistani.Api.Controllers
             [FromQuery] DateOnly? pazartesi,
             CancellationToken iptal)
         {
-            // Haftanın başlangıcı için geçerli bir pazartesi bekler.
+            // Haftanın bitişini hesaplarken DateOnly sınırını aşmamalıyız.
             if (pazartesi is null ||
                 pazartesi.Value.DayOfWeek != DayOfWeek.Monday ||
                 pazartesi.Value > DateOnly.MaxValue.AddDays(-7))
@@ -136,9 +135,7 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 .ThenBy(g => g.GorevId)
                 .ToListAsync(iptal);
 
-
-
-            return Ok(kayitlar); // Listeyi 200 OK yanıtıyla gönderir.
+            return Ok(kayitlar);
         }
 
         [HttpPut("{gorevId:int}/baslik")]
@@ -154,10 +151,10 @@ namespace OgrenciYasamAsistani.Api.Controllers
             if (gorev is null)
                 return NotFound("Görev bulunamadı.");
 
-            gorev.Baslik = istek.Baslik.Trim(); // Baştaki ve sondaki boşlukları temizler.
-            await _context.SaveChangesAsync(iptal); // Sadece görevin başlığını günceller.
+            gorev.Baslik = istek.Baslik.Trim();
+            await _context.SaveChangesAsync(iptal);
 
-            return NoContent(); // 204: Güncelleme başarılı.
+            return NoContent();
         }
 
         [HttpPut("tarihler/{gorevTarihiId:int}/durum")]
@@ -174,9 +171,9 @@ namespace OgrenciYasamAsistani.Api.Controllers
                 return NotFound("Görev tarihi bulunamadı.");
 
             gorevTarihi.TamamlandiMi = istek.TamamlandiMi;
-            await _context.SaveChangesAsync(iptal); // EF Core değişen durumu SQL Server'a kaydeder.
+            await _context.SaveChangesAsync(iptal);
 
-            return NoContent(); // 204: Güncelleme başarılı.
+            return NoContent();
         }
 
         [HttpDelete("tarihler/{gorevTarihiId:int}")]
@@ -192,14 +189,13 @@ namespace OgrenciYasamAsistani.Api.Controllers
             if (tarih is null)
                 return NotFound("Görev tarihi bulunamadı.");
 
-            // Aynı görevin seçilen gün dışında başka bir tarihi var mı?
             bool baskaTarihVar = await _context.GorevTarihleri.AnyAsync(
                 t => t.GorevId == tarih.GorevId && t.GorevTarihiId != gorevTarihiId, iptal);
 
             if (!baskaTarihVar)
                 return Conflict("Bu görevin tek tarihi kaldı. Son tarih tek başına silinemez.");
 
-            _context.GorevTarihleri.Remove(tarih); // Yalnızca seçilen günü silmek üzere işaretler.
+            _context.GorevTarihleri.Remove(tarih);
             await _context.SaveChangesAsync(iptal); // SQL Server'a DELETE komutunu gönderir.
             await islem.CommitAsync(iptal); // Silme işlemini kalıcı hale getirir.
 
@@ -216,7 +212,7 @@ namespace OgrenciYasamAsistani.Api.Controllers
             if (gorev is null)
                 return NotFound("Görev bulunamadı.");
 
-            _context.Gorevler.Remove(gorev); // Ana görevi silmek üzere işaretler.
+            _context.Gorevler.Remove(gorev);
             // SQL Server, ON DELETE CASCADE sayesinde bu görevin tüm tarihlerini de siler.
             await _context.SaveChangesAsync(iptal);
 

@@ -126,13 +126,11 @@ public partial class FrmAnaSayfa
         calismaCubugu.Goster(0, 0);
         try
         {
-            var dersler = await ApiBaglantisi.Istemci.GetFromJsonAsync<List<HaftalikCalisma>>(
-                CalismaOzeti.Adres(gosterilenGun), istek.Token) ?? throw new JsonException();
+            var dersler = await OkulApi.Liste<HaftalikCalisma>(CalismaOzeti.Adres(gosterilenGun), istek.Token);
             if (IsDisposed || istek.IsCancellationRequested) return;
             lblCalisma.Text = CalismaOzeti.Sure(dersler.Sum(d => d.GunSaniye));
-            long hedef = dersler.Sum(d => d.HedefDakika * 60L);
-            long ilerleme = dersler.Sum(d => Math.Min(d.HaftaSaniye, d.HedefDakika * 60L));
-            haftaOzeti.Text = $"Hafta {CalismaOzeti.Sure(dersler.Sum(d => d.HaftaSaniye))} · " +
+            var (toplam, hedef, ilerleme) = CalismaOzeti.Toplamlar(dersler);
+            haftaOzeti.Text = $"Hafta {CalismaOzeti.Sure(toplam)} · " +
                 (hedef == 0 ? "Hedef yok" : $"Hedef {CalismaOzeti.Sure(hedef)} · %{CalismaOzeti.Yuzde(ilerleme, hedef)}");
             calismaCubugu.Goster(ilerleme, hedef);
         }

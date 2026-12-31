@@ -2,7 +2,7 @@ using DevExpress.XtraEditors;
 
 namespace OgrenciYasamAsistani;
 
-partial class Form1
+partial class FrmDersler
 {
     private LabelControl lblDersAdi;
     private TextEdit txtDersAdi;
@@ -196,7 +196,7 @@ partial class Form1
         btnSil.TabIndex = 14;
         btnSil.Text = "Sil";
         // 
-        // Form1
+        // FrmDersler
         // 
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
@@ -216,7 +216,7 @@ partial class Form1
         Controls.Add(lblDurum);
         Controls.Add(btnDuzenle);
         Controls.Add(btnSil);
-        Name = "Form1";
+        Name = "FrmDersler";
         Text = "Dersler";
         ((System.ComponentModel.ISupportInitialize)txtDersAdi.Properties).EndInit();
         ((System.ComponentModel.ISupportInitialize)cmbDonem.Properties).EndInit();

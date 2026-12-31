@@ -11,11 +11,7 @@ internal static class RaporIcerikleri
 
     public static OzetRaporu Calisma(List<HaftalikCalisma> dersler, string hafta)
     {
-        // Bir derste hedefin üzerinde çalışmak diğer derslerin eksiğini kapatmaz.
-        long kalan = dersler.Sum(d => Math.Max(0L, d.HedefDakika * 60L - d.HaftaSaniye));
-        string ozet = CalismaOzeti.Hafta(dersler);
-        if (dersler.Any(d => d.HedefId != null))
-            ozet += Environment.NewLine + "Hedefler için kalan süre   " + CalismaOzeti.Sure(kalan);
+        string ozet = CalismaOzeti.Hafta(dersler, kalanGoster: true);
 
         var rapor = new OzetRaporu("Haftalık Çalışma Raporu", hafta, ozet, "Kayıtlı ders bulunmuyor.",
             [("Ders", 32), ("Hedef", 17), ("Çalışılan", 19), ("Kalan", 18), ("İlerleme", 14)],
