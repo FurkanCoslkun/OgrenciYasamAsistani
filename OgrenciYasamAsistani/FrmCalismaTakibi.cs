@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using DevExpress.XtraEditors;
 
 namespace OgrenciYasamAsistani;
@@ -6,12 +5,11 @@ namespace OgrenciYasamAsistani;
 public partial class FrmCalismaTakibi : Form
 {
     private const string Adres = "api/calismalar";
-    private readonly Stopwatch kronometre = new();
+    private readonly CalismaKronometresi kronometre = new(TimeProvider.System);
     private readonly System.Windows.Forms.Timer saat = new() { Interval = 250 };
-    private DateOnly? baslangicGunu;
     private int? duzenlenenId;
     private CalismaSatiri? Secili => lstKayitlar.SelectedItem as CalismaSatiri;
-    internal bool KaydedilmemisSure => baslangicGunu.HasValue;
+    internal bool KaydedilmemisSure => kronometre.KayitGunu.HasValue;
 
     public FrmCalismaTakibi()
     {
@@ -24,23 +22,23 @@ public partial class FrmCalismaTakibi : Form
         };
         VisibleChanged += async (_, _) =>
         {
-            // Sayfa gizlendiğinde sadece ekran yenilemesi durur. Stopwatch süreyi ölçmeye devam eder.
-            saat.Enabled = Visible && kronometre.IsRunning;
+            // Sayfa gizlendiğinde sadece ekran yenilemesi durur. Kronometre süreyi ölçmeye devam eder.
+            saat.Enabled = Visible && kronometre.Calisiyor;
             if (!Visible) return;
-            SureyiGoster();
+            if (kronometre.Calisiyor && kronometre.LimitDoldu) Durdur();
+            else SureyiGoster();
             if (!KaydedilmemisSure && !duzenlenenId.HasValue) await Yenile();
         };
         Disposed += (_, _) => saat.Dispose();
         saat.Tick += (_, _) =>
         {
-            if (kronometre.Elapsed.TotalDays >= 1) Durdur();
+            if (kronometre.LimitDoldu) Durdur();
             else SureyiGoster();
         };
         btnYenile.Click += async (_, _) => await Yenile();
         btnBaslat.Click += (_, _) =>
         {
-            baslangicGunu ??= DateOnly.FromDateTime(DateTime.Today);
-            kronometre.Start();
+            kronometre.Baslat();
             saat.Start();
             lblDurum.Text = "Süre ölçülüyor. Başka bir sayfaya geçebilirsin.";
             DugmeleriAyarla();
@@ -55,8 +53,8 @@ public partial class FrmCalismaTakibi : Form
         };
         btnKaydet.Click += async (_, _) =>
         {
-            if (baslangicGunu is DateOnly gun && !kronometre.IsRunning)
-                await Kaydet(gun, Math.Min(86400, (int)kronometre.Elapsed.TotalSeconds), true);
+            if (kronometre.KayitGunu is DateOnly gun && kronometre.Kaydedilebilir)
+                await Kaydet(gun, kronometre.Saniye, true);
         };
         btnElle.Click += async (_, _) =>
         {
@@ -92,11 +90,11 @@ public partial class FrmCalismaTakibi : Form
         bool duzenle = duzenlenenId.HasValue;
         bool bos = !KaydedilmemisSure && !duzenle;
         cmbDers.Enabled = btnYenile.Enabled = lstKayitlar.Enabled = bos;
-        btnBaslat.Enabled = dersVar && !duzenle && !kronometre.IsRunning && kronometre.Elapsed.TotalDays < 1;
-        btnBaslat.Text = KaydedilmemisSure && !kronometre.IsRunning ? "Devam et" : "Başlat";
-        btnDurdur.Enabled = kronometre.IsRunning;
+        btnBaslat.Enabled = dersVar && !duzenle && !kronometre.Calisiyor && !kronometre.LimitDoldu;
+        btnBaslat.Text = KaydedilmemisSure && !kronometre.Calisiyor ? "Devam et" : "Başlat";
+        btnDurdur.Enabled = kronometre.Calisiyor;
         btnSifirla.Enabled = KaydedilmemisSure;
-        btnKaydet.Enabled = KaydedilmemisSure && !kronometre.IsRunning && kronometre.Elapsed.TotalSeconds >= 1;
+        btnKaydet.Enabled = kronometre.Kaydedilebilir;
         btnDuzenle.Enabled = btnSil.Enabled = bos && Secili != null;
         btnElle.Enabled = dtTarih.Enabled = numSaat.Enabled = numDakika.Enabled =
             numSaniye.Enabled = dersVar && !KaydedilmemisSure;
@@ -107,25 +105,24 @@ public partial class FrmCalismaTakibi : Form
 
     private void SureyiGoster()
     {
-        int sn = Math.Min(86400, (int)kronometre.Elapsed.TotalSeconds);
+        int sn = kronometre.Saniye;
         lblSure.Text = $"{sn / 3600:00}:{sn / 60 % 60:00}:{sn % 60:00}";
     }
 
     private void Durdur()
     {
-        kronometre.Stop();
+        kronometre.Durdur();
         saat.Stop();
         SureyiGoster();
         DugmeleriAyarla();
-        lblDurum.Text = btnKaydet.Enabled ? $"Süre durduruldu. Kayıt tarihi {baslangicGunu:dd.MM.yyyy}."
+        lblDurum.Text = btnKaydet.Enabled ? $"Süre durduruldu. Kayıt tarihi {kronometre.KayitGunu:dd.MM.yyyy}."
             : "Kaydetmek için en az bir saniye çalış.";
     }
 
     private void Sifirla()
     {
         saat.Stop();
-        kronometre.Reset();
-        baslangicGunu = null;
+        kronometre.Sifirla();
         SureyiGoster();
         DugmeleriAyarla();
     }
