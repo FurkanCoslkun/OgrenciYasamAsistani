@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1470" width="1600" height="1470" role="img" aria-labelledby="title desc">
+<title id="title">Öğrenci Yaşam Asistanı • Varlık ilişki diyagramı</title>
+<desc id="desc">16 uygulama tablosu ve 20 yabancı anahtar. Oklar üst tablodan bağlı kayda gider. Identity yardımcı tabloları altta özetlenmiştir.</desc>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#44657b"/></marker></defs>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#18324a">
+<rect x="0" y="0" width="1600" height="1470" rx="0" fill="#f3f7fb" stroke="none"/>
+<rect x="0" y="0" width="1600" height="104" rx="0" fill="#16344c" stroke="none"/>
+<text x="48" y="46" font-size="33" font-weight="700" text-anchor="start" fill="white">Öğrenci Yaşam Asistanı</text>
+<text x="48" y="79" font-size="16" font-weight="600" text-anchor="start" fill="#b6d7ee">VARLIK İLİŞKİ DİYAGRAMI     /     SQL SERVER</text>
+<text x="1548" y="45" font-size="23" font-weight="600" text-anchor="end" fill="white">16 uygulama tablosu    •    20 yabancı anahtar</text>
+<text x="1548" y="78" font-size="17" font-weight="400" text-anchor="end" fill="#c4dcea">PK   Birincil anahtar       FK   Yabancı anahtar       ?   Boş olabilir</text>
+<text x="48" y="143" font-size="24" font-weight="700" text-anchor="start" fill="#185596">01    Dersler, çalışma ve görevler</text>
+<text x="1548" y="142" font-size="17" font-weight="400" text-anchor="end" fill="#425f74">Oklar üst kayıttan bağlı kayda gider. N birden çok kaydı ifade eder.</text>
+<text x="48" y="803" font-size="24" font-weight="700" text-anchor="start" fill="#086959">02    Hesaplar, hareketler ve bütçe</text>
+<text x="1548" y="802" font-size="17" font-weight="400" text-anchor="end" fill="#425f74">Kullanicilar iki bölümde de aynı tabloyu gösterir.</text>
+<rect x="48" y="328" width="320" height="126" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="49" y="337" width="5" height="108" rx="2" fill="#16344c" stroke="none"/>
+<text x="68" y="354" font-size="20" font-weight="700" text-anchor="start" fill="#16344c">Kullanicilar</text>
+<text x="68" y="378" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   KullaniciId</text>
+<text x="68" y="401" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">AdSoyad, Email</text>
+<text x="68" y="423" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">Oturum ve kimlik bilgileri</text>
+<rect x="548" y="166" width="384" height="112" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="549" y="175" width="5" height="94" rx="2" fill="#185596" stroke="none"/>
+<text x="568" y="192" font-size="20" font-weight="700" text-anchor="start" fill="#185596">Donemler</text>
+<text x="568" y="216" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   DonemId</text>
+<text x="568" y="239" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId</text>
+<text x="568" y="261" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">DonemAdi, AktifMi</text>
+<rect x="548" y="352" width="384" height="136" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="549" y="361" width="5" height="118" rx="2" fill="#185596" stroke="none"/>
+<text x="568" y="378" font-size="20" font-weight="700" text-anchor="start" fill="#185596">Dersler</text>
+<text x="568" y="402" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   DersId</text>
+<text x="568" y="425" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DonemId?, KullaniciId</text>
+<text x="568" y="447" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId</text>
+<text x="568" y="469" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">DersAdi, DevamsizlikLimiti?</text>
+<rect x="548" y="598" width="384" height="132" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="549" y="607" width="5" height="114" rx="2" fill="#185596" stroke="none"/>
+<text x="568" y="624" font-size="20" font-weight="700" text-anchor="start" fill="#185596">Gorevler</text>
+<text x="568" y="648" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   GorevId</text>
+<text x="568" y="671" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId?, KullaniciId</text>
+<text x="568" y="693" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId</text>
+<text x="568" y="715" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">Baslik</text>
+<g><title>FK_Donemler_Kullanicilar_KullaniciId</title><path d="M368 351 L402 351 L402 229 L546 229" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="368" cy="351" r="3.8" fill="#44657b"/></g>
+<text x="474" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_Dersler_Kullanicilar_KullaniciId</title><path d="M368 390 L546 390" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="368" cy="390" r="3.8" fill="#44657b"/></g>
+<text x="457" y="380" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_Gorevler_Kullanicilar_KullaniciId</title><path d="M368 430 L402 430 L402 666 L546 666" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="368" cy="430" r="3.8" fill="#44657b"/></g>
+<text x="474" y="655" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_Dersler_Donemler_DonemId_KullaniciId</title><path d="M740 278 L740 350" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#tip)"/><circle cx="740" cy="278" r="3.8" fill="#44657b"/></g>
+<text x="827" y="321" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">0..1 → 0..N</text>
+<g><title>FK_Gorevler_Dersler_DersId_KullaniciId</title><path d="M740 488 L740 596" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#tip)"/><circle cx="740" cy="488" r="3.8" fill="#44657b"/></g>
+<text x="827" y="549" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">0..1 → 0..N</text>
+<rect x="1132" y="166" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="175" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="192" font-size="20" font-weight="700" text-anchor="start" fill="#185596">DersProgramlari</text>
+<text x="1152" y="216" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   DersProgramiId</text>
+<text x="1152" y="239" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId</text>
+<g><title>FK_DersProgramlari_Dersler_DersId</title><path d="M932 366 L964 366 L964 220 L1130 220" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="366" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="210" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="1132" y="264" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="273" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="290" font-size="20" font-weight="700" text-anchor="start" fill="#185596">DersKaynaklari</text>
+<text x="1152" y="314" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   DersKaynagiId</text>
+<text x="1152" y="337" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId</text>
+<g><title>FK_DersKaynaklari_Dersler_DersId</title><path d="M932 390 L988 390 L988 318 L1130 318" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="390" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="308" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="1132" y="362" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="371" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="388" font-size="20" font-weight="700" text-anchor="start" fill="#185596">DevamsizlikKayitlari</text>
+<text x="1152" y="412" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   DevamsizlikKaydiId</text>
+<text x="1152" y="435" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId</text>
+<g><title>FK_DevamsizlikKayitlari_Dersler_DersId</title><path d="M932 416 L1012 416 L1012 416 L1130 416" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="416" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="406" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="1132" y="460" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="469" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="486" font-size="20" font-weight="700" text-anchor="start" fill="#185596">CalismaKayitlari</text>
+<text x="1152" y="510" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   CalismaKaydiId</text>
+<text x="1152" y="533" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId</text>
+<g><title>FK_CalismaKayitlari_Dersler_DersId</title><path d="M932 448 L988 448 L988 514 L1130 514" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="448" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="504" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="1132" y="558" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="567" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="584" font-size="20" font-weight="700" text-anchor="start" fill="#185596">CalismaHedefleri</text>
+<text x="1152" y="608" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   CalismaHedefiId</text>
+<text x="1152" y="631" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   DersId</text>
+<g><title>FK_CalismaHedefleri_Dersler_DersId</title><path d="M932 474 L964 474 L964 612 L1130 612" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="474" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="602" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="1132" y="656" width="420" height="88" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="665" width="5" height="70" rx="2" fill="#185596" stroke="none"/>
+<text x="1152" y="682" font-size="20" font-weight="700" text-anchor="start" fill="#185596">GorevTarihleri</text>
+<text x="1152" y="706" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   GorevTarihiId</text>
+<text x="1152" y="729" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   GorevId</text>
+<g><title>FK_GorevTarihleri_Gorevler_GorevId</title><path d="M932 661 L1000 661 L1000 710 L1130 710" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="661" r="3.8" fill="#44657b"/></g>
+<text x="1062" y="700" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<text x="48" y="547" font-size="18" font-weight="700" text-anchor="start" fill="#185596">Görev örneği</text>
+<text x="48" y="575" font-size="17" font-weight="400" text-anchor="start" fill="#425f74">Tek başlık, üç farklı gün.</text>
+<text x="48" y="599" font-size="17" font-weight="400" text-anchor="start" fill="#425f74">Gorevler tablosunda bir satır,</text>
+<text x="48" y="623" font-size="17" font-weight="400" text-anchor="start" fill="#425f74">GorevTarihleri tablosunda üç satır.</text>
+<rect x="48" y="760" width="1504" height="1" rx="0" fill="#c3d4df" stroke="none"/>
+<rect x="48" y="982" width="320" height="116" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="49" y="991" width="5" height="98" rx="2" fill="#16344c" stroke="none"/>
+<text x="68" y="1008" font-size="20" font-weight="700" text-anchor="start" fill="#16344c">Kullanicilar</text>
+<text x="68" y="1032" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   KullaniciId</text>
+<text x="68" y="1055" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">AdSoyad, Email</text>
+<rect x="548" y="850" width="384" height="160" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="549" y="859" width="5" height="142" rx="2" fill="#086959" stroke="none"/>
+<text x="568" y="876" font-size="20" font-weight="700" text-anchor="start" fill="#086959">FinansHesaplari</text>
+<text x="568" y="900" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   FinansHesabiId</text>
+<text x="568" y="923" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId</text>
+<text x="568" y="945" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">HesapAdi, HesapTuru</text>
+<text x="568" y="967" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">BaslangicBakiyesi</text>
+<rect x="548" y="1114" width="384" height="132" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="549" y="1123" width="5" height="114" rx="2" fill="#086959" stroke="none"/>
+<text x="568" y="1140" font-size="20" font-weight="700" text-anchor="start" fill="#086959">GelirGiderKategorileri</text>
+<text x="568" y="1164" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   GelirGiderKategoriId</text>
+<text x="568" y="1187" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId?</text>
+<text x="568" y="1209" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">KategoriAdi, IslemTuru</text>
+<text x="568" y="1231" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">Ortak kategoride kullanıcı boştur.</text>
+<g><title>FK_FinansHesaplari_Kullanicilar_KullaniciId</title><path d="M368 1007 L399 1007 L399 926 L546 926" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="368" cy="1007" r="3.8" fill="#44657b"/></g>
+<text x="470" y="915" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_GelirGiderKategorileri_Kullanicilar_KullaniciId</title><path d="M368 1070 L392 1070 L392 1174 L546 1174" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#tip)"/><circle cx="368" cy="1070" r="3.8" fill="#44657b"/></g>
+<text x="469" y="1163" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">0..1 → 0..N</text>
+<rect x="1132" y="828" width="420" height="106" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="837" width="5" height="88" rx="2" fill="#086959" stroke="none"/>
+<text x="1152" y="854" font-size="20" font-weight="700" text-anchor="start" fill="#086959">BirikimHedefleri</text>
+<text x="1152" y="878" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   BirikimHedefiId</text>
+<text x="1152" y="901" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   FinansHesabiId</text>
+<text x="1152" y="923" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">HedefTutar, HedefTarihi?</text>
+<rect x="1132" y="949" width="420" height="110" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="958" width="5" height="92" rx="2" fill="#086959" stroke="none"/>
+<text x="1152" y="975" font-size="20" font-weight="700" text-anchor="start" fill="#086959">HesapTransferleri</text>
+<text x="1152" y="999" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   HesapTransferiId</text>
+<text x="1152" y="1022" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KaynakHesapId</text>
+<text x="1152" y="1044" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   HedefHesapId</text>
+<rect x="1132" y="1074" width="420" height="110" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="1083" width="5" height="92" rx="2" fill="#086959" stroke="none"/>
+<text x="1152" y="1100" font-size="20" font-weight="700" text-anchor="start" fill="#086959">GelirGiderIslemleri</text>
+<text x="1152" y="1124" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   GelirGiderIslemiId</text>
+<text x="1152" y="1147" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   FinansHesabiId</text>
+<text x="1152" y="1169" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   GelirGiderKategoriId</text>
+<rect x="1132" y="1199" width="420" height="132" rx="10" fill="white" stroke="#bdcfdb"/>
+<rect x="1133" y="1208" width="5" height="114" rx="2" fill="#086959" stroke="none"/>
+<text x="1152" y="1225" font-size="20" font-weight="700" text-anchor="start" fill="#086959">Butceler</text>
+<text x="1152" y="1249" font-size="16" font-weight="600" text-anchor="start" fill="#16344c">PK   ButceId</text>
+<text x="1152" y="1272" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   GelirGiderKategoriId?</text>
+<text x="1152" y="1294" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">FK   KullaniciId</text>
+<text x="1152" y="1316" font-size="16" font-weight="400" text-anchor="start" fill="#425f74">Yil, Ay, LimitTutar</text>
+<g><title>FK_BirikimHedefleri_FinansHesaplari_FinansHesabiId</title><path d="M932 880 L1130 880" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="880" r="3.8" fill="#44657b"/></g>
+<text x="1032" y="870" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..1</text>
+<g><title>FK_HesapTransferleri_FinansHesaplari_KaynakHesapId</title><path d="M932 937 L971 937 L971 984 L1130 984" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="937" r="3.8" fill="#44657b"/></g>
+<text x="1051" y="974" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">Kaynak   1 → 0..N</text>
+<g><title>FK_HesapTransferleri_FinansHesaplari_HedefHesapId</title><path d="M932 966 L958 966 L958 1032 L1130 1032" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="966" r="3.8" fill="#44657b"/></g>
+<text x="1051" y="1022" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">Hedef   1 → 0..N</text>
+<g><title>FK_GelirGiderIslemleri_FinansHesaplari_FinansHesabiId</title><path d="M932 994 L945 994 L945 1108 L1130 1108" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="994" r="3.8" fill="#44657b"/></g>
+<text x="1039" y="1098" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_GelirGiderIslemleri_GelirGiderKategorileri_GelirGiderKategoriId</title><path d="M932 1157 L1130 1157" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="932" cy="1157" r="3.8" fill="#44657b"/></g>
+<text x="1032" y="1147" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<g><title>FK_Butceler_GelirGiderKategorileri_GelirGiderKategoriId</title><path d="M932 1208 L965 1208 L965 1246 L1130 1246" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#tip)"/><circle cx="932" cy="1208" r="3.8" fill="#44657b"/></g>
+<text x="1047" y="1236" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">0..1 → 0..N</text>
+<g><title>FK_Butceler_Kullanicilar_KullaniciId</title><path d="M208 1098 L208 1295 L1130 1295" stroke="#44657b" fill="none" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#tip)"/><circle cx="208" cy="1098" r="3.8" fill="#44657b"/></g>
+<text x="1032" y="1284" font-size="16" font-weight="600" text-anchor="middle" fill="#425f74">1 → 0..N</text>
+<rect x="48" y="1358" width="1504" height="88" rx="9" fill="#e0ebf4" stroke="none"/>
+<text x="70" y="1392" font-size="19" font-weight="700" text-anchor="start" fill="#16344c">Identity   /   3 yardımcı tablo</text>
+<text x="70" y="1422" font-size="17" font-weight="400" text-anchor="start" fill="#425f74">Kullanicilar   1 → 0..N   AspNetUserClaims, AspNetUserLogins, AspNetUserTokens</text>
+<text x="1526" y="1392" font-size="17" font-weight="600" text-anchor="end" fill="#16344c">Kesik çizgi isteğe bağlı ilişkiyi gösterir.</text>
+<text x="1526" y="1422" font-size="16" font-weight="400" text-anchor="end" fill="#425f74">Anahtarlar ve seçili alanlar gösterilmiştir.</text>
+</g></svg>

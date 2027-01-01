@@ -2,6 +2,8 @@
 
 Öğrencinin derslerini, görevlerini, çalışma süresini ve bütçesini takip edeceği C# masaüstü uygulaması. Geliştirme küçük ve çalıştırılabilir adımlarla ilerler.
 
+Yeni bilgisayarda SQL Server kurulumu için [veritabanı kılavuzuna](Veritabani/README.md) bak. [ER diyagramı](Veritabani/ER-Diyagrami.svg) tabloların ilişkilerini, [veri sözlüğü](Veritabani/Veri-Sozlugu.md) sütunları ve kısıtları gösterir.
+
 ## Yerel veritabanını güncelleme
 
 SQL Server bağlantısını API'nin yerel geliştirme ayarlarındaki `ConnectionStrings__DefaultConnection` ortam değişkeniyle veya `appsettings.Development.json` içindeki `ConnectionStrings` bölümünün `DefaultConnection` alanıyla tanımla. Bağlantı değerini depoya ekleme.
